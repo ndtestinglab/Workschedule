@@ -338,6 +338,61 @@
       color: #94a3b8;
       font-weight: 400;
     }
+    .field-box.vacation {
+      background: #fce7f3;
+      border-color: #f472b6;
+    }
+    .field-box.vacation .field-label {
+      color: #9d174d;
+    }
+    .field-box.vacation .field-val,
+    .field-box.vacation .field-input {
+      color: #831843;
+      border-color: #f472b6;
+      background: #fdf2f8;
+    }
+    .weekly-table td.vacation-cell {
+      background: #fce7f3;
+    }
+    .weekly-table td.vacation-cell .cell-site {
+      color: #9d174d;
+    }
+    .emp-mgr-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .emp-mgr-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .emp-mgr-btn {
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 10px;
+      padding: 0 14px;
+      height: 40px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-del-emp {
+      background: #fee2e2;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-right: 6px;
+    }
     .field-input {
       width: 100%;
       border: 1px solid #cbd5e1;
@@ -495,6 +550,14 @@
       <button id="viewModeBtn" class="chip-toggle" type="button">מבט שבועי</button>
     </div>
 
+    <section id="empManager" class="emp-mgr-box hidden">
+      <div style="font-size:0.85rem;font-weight:700;color:var(--primary);">ניהול רשימת עובדים (מצב עריכה)</div>
+      <div class="emp-mgr-row">
+        <input id="newEmpInput" class="search-input" type="text" placeholder="הוסף שם עובד חדש..." />
+        <button id="addEmpBtn" class="emp-mgr-btn" type="button">+ הוסף עובד</button>
+      </div>
+    </section>
+
     <section id="dailyView" class="cards-list"></section>
     <section id="weeklyView" class="weekly-wrap hidden"></section>
   </main>
@@ -506,6 +569,21 @@
   </div>
 
   <div id="toast" class="toast"></div>
+
+  <datalist id="sitesList">
+    <option value="נהריים"></option>
+    <option value="חיפה"></option>
+    <option value="תל אביב"></option>
+    <option value="אורות רבין"></option>
+    <option value="חגית"></option>
+    <option value="ירושלים"></option>
+    <option value="עטרות"></option>
+    <option value="רוטנברג"></option>
+    <option value="גזר"></option>
+    <option value="אילת"></option>
+    <option value="איתן"></option>
+    <option value="הר טוב"></option>
+  </datalist>
 
   <!-- Firebase SDK (Compat v10 for simple single-file usage) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -531,7 +609,7 @@
       // ניתן להוסיף כאן אימיילים נוספים, למשל: "lior@example.com"
     ];
 
-    const EMPLOYEES = [
+    const DEFAULT_EMPLOYEES = [
       "יורם בן-עמרם",
       "ליאור דוד פור",
       "אלכס רונקין",
@@ -566,7 +644,27 @@
       }
     };
 
+    const EMP_STORAGE_KEY = "material_lab_employees_2027_v1";
+
+    function loadEmployees() {
+      try {
+        const raw = localStorage.getItem(EMP_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) return parsed;
+        }
+      } catch (e) {}
+      return DEFAULT_EMPLOYEES.slice();
+    }
+
+    function saveEmployeesLocal() {
+      try {
+        localStorage.setItem(EMP_STORAGE_KEY, JSON.stringify(EMPLOYEES));
+      } catch (e) {}
+    }
+
     // State
+    let EMPLOYEES = loadEmployees();
     let allData = loadLocalData();
     let weeks = buildWeeks2027();
     let currentWeekIdx = 0;
@@ -680,8 +778,13 @@
         // האזנה בזמן אמת לשינויים ב-Firestore
         db.collection("work_schedule").doc("year_2027").onSnapshot((doc) => {
           if (doc.exists) {
-            const cloud = doc.data().days || {};
+            const data = doc.data();
+            const cloud = data.days || {};
             allData = Object.assign(JSON.parse(JSON.stringify(DEFAULT_DATA)), cloud);
+            if (Array.isArray(data.employees) && data.employees.length) {
+              EMPLOYEES = data.employees;
+              saveEmployeesLocal();
+            }
             saveLocalData();
             render();
           }
@@ -744,7 +847,7 @@
       const text = document.getElementById("syncText");
       text.textContent = "שומר לענן...";
       db.collection("work_schedule").doc("year_2027").set(
-        { days: allData, updatedAt: firebase.firestore.FieldValue.serverTimestamp() },
+        { days: allData, employees: EMPLOYEES, updatedAt: firebase.firestore.FieldValue.serverTimestamp() },
         { merge: true }
       ).then(() => {
         text.textContent = "נשמר ומסונכרן בענן ✓";
@@ -836,6 +939,25 @@
         head.appendChild(nameEl);
 
         if (isEditMode && isEditorUser) {
+          const actions = document.createElement("div");
+          actions.style.display = "flex";
+          actions.style.alignItems = "center";
+
+          const delEmp = document.createElement("button");
+          delEmp.type = "button";
+          delEmp.className = "btn-del-emp";
+          delEmp.textContent = "הסר עובד";
+          delEmp.addEventListener("click", () => {
+            if (confirm(`להסיר את ${emp} מרשימת העובדים?`)) {
+              EMPLOYEES = EMPLOYEES.filter(x => x !== emp);
+              saveEmployeesLocal();
+              scheduleSave();
+              render();
+              showToast(`${emp} הוסר מהרשימה`);
+            }
+          });
+          actions.appendChild(delEmp);
+
           const clr = document.createElement("button");
           clr.type = "button";
           clr.className = "btn-clear";
@@ -846,24 +968,30 @@
             setEntry(key, emp, "activity", "");
             render();
           });
-          head.appendChild(clr);
+          actions.appendChild(clr);
+          head.appendChild(actions);
         }
         card.appendChild(head);
 
         const grid = document.createElement("div");
         grid.className = "fields-grid";
 
-        // אתר
+        // אתר (כולל צביעה אוטומטית לורוד אם רשום "חופש")
+        const isVac = (entry.site || "").includes("חופש");
         const siteBox = document.createElement("div");
-        siteBox.className = "field-box";
+        siteBox.className = `field-box${isVac ? " vacation" : ""}`;
         siteBox.innerHTML = `<span class="field-label">אתר</span>`;
         if (isEditMode && isEditorUser) {
           const inp = document.createElement("input");
           inp.type = "text";
+          inp.setAttribute("list", "sitesList");
           inp.className = "field-input";
-          inp.placeholder = "הקלד אתר...";
+          inp.placeholder = "בחר או הקלד אתר...";
           inp.value = entry.site || "";
-          inp.addEventListener("input", () => setEntry(key, emp, "site", inp.value));
+          inp.addEventListener("input", () => {
+            setEntry(key, emp, "site", inp.value);
+            siteBox.classList.toggle("vacation", inp.value.includes("חופש"));
+          });
           siteBox.appendChild(inp);
         } else {
           const val = document.createElement("div");
@@ -912,9 +1040,10 @@
         html += `<tr><td class="name-col">${emp}</td>`;
         week.days.forEach(d => {
           const e = getEntry(fmtKey(d), emp);
+          const vacCls = (e.site || "").includes("חופש") ? ' class="vacation-cell"' : "";
           const s = e.site ? `<span class="cell-site">${e.site}</span>` : "";
           const a = e.activity ? `<span class="cell-act">${e.activity}</span>` : "";
-          html += `<td>${s || a ? s + a : "—"}</td>`;
+          html += `<td${vacCls}>${s || a ? s + a : "—"}</td>`;
         });
         html += `</tr>`;
       });
@@ -930,6 +1059,10 @@
       viewBtn.textContent = isWeeklyView ? "תצוגה יומית" : "מבט שבועי";
       viewBtn.classList.toggle("active", isWeeklyView);
 
+      const mgrEl = document.getElementById("empManager");
+      if (mgrEl) {
+        mgrEl.classList.toggle("hidden", !(isEditMode && isEditorUser && !isWeeklyView));
+      }
       if (isWeeklyView) {
         dailyEl.classList.add("hidden");
         weeklyEl.classList.remove("hidden");
@@ -1049,6 +1182,23 @@
         }
       });
       copyText(out.trim(), "הסיכום השבועי הועתק");
+    });
+
+    document.getElementById("addEmpBtn").addEventListener("click", () => {
+      if (!isEditorUser) return;
+      const inp = document.getElementById("newEmpInput");
+      const name = inp.value.trim();
+      if (!name) return;
+      if (EMPLOYEES.includes(name)) {
+        showToast("העובד כבר קיים ברשימה");
+        return;
+      }
+      EMPLOYEES.push(name);
+      saveEmployeesLocal();
+      scheduleSave();
+      inp.value = "";
+      render();
+      showToast(`${name} נוסף לרשימה`);
     });
 
     function syncTopOffset() {
