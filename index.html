@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>סידור עבודה שבועי 2027 - מעבדת חומרים</title>
+  <meta name="theme-color" content="#1e3a8a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="סידור עבודה" />
   <style>
     :root {
       --bg: #f1f5f9;
@@ -576,6 +580,96 @@
     }
     .toast.show { opacity: 1; }
 
+    .week-btn.today-btn {
+      width: auto;
+      padding: 0 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(255,255,255,0.26);
+    }
+    .emp-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-fav {
+      background: none;
+      border: none;
+      font-size: 1.05rem;
+      line-height: 1;
+      padding: 2px;
+      cursor: pointer;
+      color: #cbd5e1;
+      transition: transform 0.12s ease, color 0.12s ease;
+    }
+    .btn-fav.active {
+      color: #f59e0b;
+      transform: scale(1.1);
+    }
+    .edit-tools-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .tool-btn {
+      flex: 1;
+      min-width: 110px;
+      border: 1px solid var(--border);
+      background: #eff6ff;
+      color: var(--primary);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tool-btn.danger {
+      background: #fef2f2;
+      color: #dc2626;
+      border-color: #fecaca;
+    }
+    .btn-apply-week {
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .weekly-table td.clickable-cell {
+      cursor: pointer;
+    }
+    .weekly-table td.clickable-cell:active {
+      opacity: 0.7;
+    }
+    .toast {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      pointer-events: auto;
+    }
+    .toast-undo {
+      background: #facc15;
+      color: #422006;
+      border: none;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .sync-dot.saving {
+      background: #3b82f6;
+      animation: pulseDot 0.9s infinite alternate;
+    }
+    @keyframes pulseDot {
+      from { opacity: 0.4; }
+      to { opacity: 1; }
+    }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -599,6 +693,7 @@
         <button id="prevWeekBtn" class="week-btn" type="button" title="שבוע קודם">›</button>
         <select id="weekSelect" class="week-select"></select>
         <button id="nextWeekBtn" class="week-btn" type="button" title="שבוע הבא">‹</button>
+        <button id="todayBtn" class="week-btn today-btn" type="button" title="קפוץ להיום">היום</button>
       </div>
     </header>
 
@@ -618,7 +713,12 @@
     </div>
 
     <section id="empManager" class="emp-mgr-box hidden">
-      <div style="font-size:0.85rem;font-weight:700;color:var(--primary);">ניהול רשימת עובדים (מצב עריכה)</div>
+      <div class="edit-tools-row">
+        <button id="copyPrevDayBtn" class="tool-btn" type="button">שכפל מאתמול</button>
+        <button id="copyPrevWeekBtn" class="tool-btn" type="button">שכפל משבוע קודם</button>
+        <button id="clearDayBtn" class="tool-btn danger" type="button">נקה יום</button>
+      </div>
+      <div style="font-size:0.82rem;font-weight:700;color:var(--primary);">הוספת עובד חדש</div>
       <div class="emp-mgr-row">
         <input id="newEmpInput" class="search-input" type="text" placeholder="הוסף שם עובד חדש..." />
         <button id="addEmpBtn" class="emp-mgr-btn" type="button">+ הוסף עובד</button>
@@ -659,6 +759,16 @@
     <option value="השתלמות"></option>
     <option value="מילואים"></option>
     <option value="חופש לילה"></option>
+  </datalist>
+
+  <datalist id="activitiesList">
+    <option value="דוחות"></option>
+    <option value="כלי תחבורה"></option>
+    <option value="כיול"></option>
+    <option value="ביקורת"></option>
+    <option value="ציוד"></option>
+    <option value="בדיקות מעבדה"></option>
+    <option value="ישיבה"></option>
   </datalist>
 
   <!-- Firebase SDK (Compat v10 for simple single-file usage) -->
@@ -721,6 +831,11 @@
     };
 
     const EMP_STORAGE_KEY = "material_lab_employees_2027_v1";
+    const FAV_STORAGE_KEY = "material_lab_fav_emp_v1";
+    let favEmp = "";
+    try { favEmp = localStorage.getItem(FAV_STORAGE_KEY) || ""; } catch (e) {}
+    let undoSnapshot = null;
+    let toastTimer = null;
 
     function loadEmployees() {
       try {
@@ -799,11 +914,26 @@
       } catch (e) {}
     }
 
-    function showToast(msg) {
+    function showToast(msg, onUndo) {
       const t = document.getElementById("toast");
-      t.textContent = msg;
+      if (toastTimer) clearTimeout(toastTimer);
+      t.innerHTML = "";
+      const span = document.createElement("span");
+      span.textContent = msg;
+      t.appendChild(span);
+      if (typeof onUndo === "function") {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "toast-undo";
+        btn.textContent = "ביטול";
+        btn.addEventListener("click", () => {
+          onUndo();
+          t.classList.remove("show");
+        });
+        t.appendChild(btn);
+      }
       t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 2200);
+      toastTimer = setTimeout(() => t.classList.remove("show"), onUndo ? 4500 : 2200);
     }
 
     function isConfigFilled() {
@@ -929,13 +1059,17 @@
       saveLocalData();
       if (!firebaseReady || !isEditorUser) return;
       const text = document.getElementById("syncText");
+      const dot = document.getElementById("syncDot");
+      dot.className = "sync-dot saving";
       text.textContent = "שומר לענן...";
       db.collection("work_schedule").doc("year_2027").set(
         { days: allData, employees: EMPLOYEES, updatedAt: firebase.firestore.FieldValue.serverTimestamp() },
         { merge: true }
       ).then(() => {
+        dot.className = "sync-dot online";
         text.textContent = "נשמר ומסונכרן בענן ✓";
       }).catch(() => {
+        dot.className = "sync-dot local";
         text.textContent = "שגיאה בשמירה (אין הרשאת עריכה)";
         showToast("אין הרשאה לשמור ל-Firestore");
       });
@@ -1016,7 +1150,25 @@
       });
       document.getElementById("assignedCount").textContent = `${assignedTotal} משובצים • ${DAY_FULL[selectedDayIdx]} ${fmtShort(dateObj)}`;
 
-      EMPLOYEES.forEach(emp => {
+      // מיון חכם בתצוגת צפייה: מועדף למעלה, אח"כ משובצים לאתר, אח"כ חופש/מילואים/לימודים, ובסוף פנויים
+      const orderedEmps = EMPLOYEES.slice();
+      if (!isEditMode) {
+        orderedEmps.sort((a, b) => {
+          if (a === favEmp) return -1;
+          if (b === favEmp) return 1;
+          const ea = getEntry(key, a);
+          const eb = getEntry(key, b);
+          const sa = getStatusClass(ea.site);
+          const sb = getStatusClass(eb.site);
+          const aa = Boolean((ea.site && ea.site.trim()) || (ea.activity && ea.activity.trim()));
+          const ab = Boolean((eb.site && eb.site.trim()) || (eb.activity && eb.activity.trim()));
+          const ra = aa ? (sa ? 1 : 0) : 2;
+          const rb = ab ? (sb ? 1 : 0) : 2;
+          return ra - rb;
+        });
+      }
+
+      orderedEmps.forEach(emp => {
         if (searchTerm && !emp.includes(searchTerm)) return;
         const entry = getEntry(key, emp);
         const isAssigned = Boolean((entry.site && entry.site.trim()) || (entry.activity && entry.activity.trim()));
@@ -1028,27 +1180,76 @@
 
         const head = document.createElement("div");
         head.className = "emp-head";
+        const nameWrap = document.createElement("div");
+        nameWrap.className = "emp-name-wrap";
+        const favBtn = document.createElement("button");
+        favBtn.type = "button";
+        favBtn.className = `btn-fav${emp === favEmp ? " active" : ""}`;
+        favBtn.title = "סמן את השם שלי (יופיע תמיד למעלה)";
+        favBtn.textContent = emp === favEmp ? "★" : "☆";
+        favBtn.addEventListener("click", () => {
+          favEmp = (favEmp === emp) ? "" : emp;
+          try { localStorage.setItem(FAV_STORAGE_KEY, favEmp); } catch (e) {}
+          showToast(favEmp ? `${emp} סומן כמועדף למעלה` : "הסימון המועדף הוסר");
+          render();
+        });
         const nameEl = document.createElement("div");
         nameEl.className = "emp-name";
         nameEl.textContent = emp;
-        head.appendChild(nameEl);
+        nameWrap.appendChild(favBtn);
+        nameWrap.appendChild(nameEl);
+        head.appendChild(nameWrap);
 
         if (isEditMode && isEditorUser) {
           const actions = document.createElement("div");
           actions.style.display = "flex";
           actions.style.alignItems = "center";
 
+          const applyWeekBtn = document.createElement("button");
+          applyWeekBtn.type = "button";
+          applyWeekBtn.className = "btn-apply-week";
+          applyWeekBtn.textContent = "החל לשבוע";
+          applyWeekBtn.title = "העתק שיבוץ זה לשאר ימי העבודה (א'-ה') בשבוע";
+          applyWeekBtn.addEventListener("click", () => {
+            const cur = getEntry(key, emp);
+            const weekDays = weeks[currentWeekIdx].days;
+            const prevBackup = {};
+            for (let i = selectedDayIdx; i <= 4; i++) {
+              const dk = fmtKey(weekDays[i]);
+              prevBackup[dk] = JSON.parse(JSON.stringify(getEntry(dk, emp)));
+              if (!allData[dk]) allData[dk] = {};
+              allData[dk][emp] = { site: cur.site || "", activity: cur.activity || "" };
+            }
+            scheduleSave();
+            render();
+            showToast(`הוחל על ימי השבוע עבור ${emp}`, () => {
+              Object.keys(prevBackup).forEach(dk => {
+                if (!allData[dk]) allData[dk] = {};
+                allData[dk][emp] = prevBackup[dk];
+              });
+              scheduleSave();
+              render();
+            });
+          });
+          actions.appendChild(applyWeekBtn);
+
           const delEmp = document.createElement("button");
           delEmp.type = "button";
           delEmp.className = "btn-del-emp";
-          delEmp.textContent = "הסר עובד";
+          delEmp.textContent = "הסר";
           delEmp.addEventListener("click", () => {
             if (confirm(`להסיר את ${emp} מרשימת העובדים?`)) {
+              const prevEmps = EMPLOYEES.slice();
               EMPLOYEES = EMPLOYEES.filter(x => x !== emp);
               saveEmployeesLocal();
               scheduleSave();
               render();
-              showToast(`${emp} הוסר מהרשימה`);
+              showToast(`${emp} הוסר מהרשימה`, () => {
+                EMPLOYEES = prevEmps;
+                saveEmployeesLocal();
+                scheduleSave();
+                render();
+              });
             }
           });
           actions.appendChild(delEmp);
@@ -1059,9 +1260,15 @@
           clr.title = "נקה שיבוץ";
           clr.textContent = "×";
           clr.addEventListener("click", () => {
+            const backup = JSON.parse(JSON.stringify(getEntry(key, emp)));
             setEntry(key, emp, "site", "");
             setEntry(key, emp, "activity", "");
             render();
+            showToast(`השיבוץ של ${emp} נמחק`, () => {
+              setEntry(key, emp, "site", backup.site || "");
+              setEntry(key, emp, "activity", backup.activity || "");
+              render();
+            });
           });
           actions.appendChild(clr);
           head.appendChild(actions);
@@ -1102,8 +1309,9 @@
 
           const actInp = document.createElement("input");
           actInp.type = "text";
+          actInp.setAttribute("list", "activitiesList");
           actInp.className = "field-input";
-          actInp.placeholder = "הקלד פעילות...";
+          actInp.placeholder = "בחר או הקלד פעילות...";
           actInp.value = entry.activity || "";
           actInp.addEventListener("input", () => setEntry(key, emp, "activity", actInp.value));
           actBox.appendChild(actInp);
@@ -1140,18 +1348,25 @@
       EMPLOYEES.forEach(emp => {
         if (searchTerm && !emp.includes(searchTerm)) return;
         html += `<tr><td class="name-col">${emp}</td>`;
-        week.days.forEach(d => {
+        week.days.forEach((d, dIdx) => {
           const e = getEntry(fmtKey(d), emp);
           const stCls = getStatusClass(e.site);
-          const tdCls = stCls ? ` class="${stCls}"` : "";
+          const tdCls = ` class="clickable-cell${stCls ? " " + stCls : ""}"`;
           const s = e.site ? `<span class="cell-site">${e.site}</span>` : "";
           const a = (!stCls && e.activity) ? `<span class="cell-act">${e.activity}</span>` : "";
-          html += `<td${tdCls}>${s || a ? s + a : "—"}</td>`;
+          html += `<td${tdCls} data-day="${dIdx}">${s || a ? s + a : "—"}</td>`;
         });
         html += `</tr>`;
       });
       html += `</tbody></table>`;
       wrap.innerHTML = html;
+      wrap.querySelectorAll("td[data-day]").forEach(td => {
+        td.addEventListener("click", () => {
+          selectedDayIdx = parseInt(td.getAttribute("data-day"), 10) || 0;
+          isWeeklyView = false;
+          render();
+        });
+      });
     }
 
     function render() {
@@ -1312,8 +1527,99 @@
     }
     window.addEventListener("resize", syncTopOffset);
 
+    function jumpToToday() {
+      const now = new Date();
+      let foundW = 0;
+      let foundD = 0;
+      const nowStr = fmtKey(now);
+      weeks.forEach((w, wIdx) => {
+        w.days.forEach((d, dIdx) => {
+          if (fmtKey(d) === nowStr) {
+            foundW = wIdx;
+            foundD = dIdx;
+          }
+        });
+      });
+      currentWeekIdx = foundW;
+      selectedDayIdx = foundD;
+      const sel = document.getElementById("weekSelect");
+      if (sel) sel.value = currentWeekIdx;
+      render();
+    }
+
+    document.getElementById("todayBtn").addEventListener("click", () => {
+      jumpToToday();
+      showToast("קפצת להיום");
+    });
+
+    document.getElementById("copyPrevDayBtn").addEventListener("click", () => {
+      if (!isEditorUser) return;
+      const curDate = weeks[currentWeekIdx].days[selectedDayIdx];
+      const prevDate = new Date(curDate);
+      prevDate.setDate(curDate.getDate() - 1);
+      const prevKey = fmtKey(prevDate);
+      const curKey = fmtKey(curDate);
+      const prevDayData = allData[prevKey];
+      if (!prevDayData || Object.keys(prevDayData).length === 0) {
+        showToast("אין נתונים ביום הקודם לשכפול");
+        return;
+      }
+      const backup = JSON.parse(JSON.stringify(allData[curKey] || {}));
+      allData[curKey] = JSON.parse(JSON.stringify(prevDayData));
+      scheduleSave();
+      render();
+      showToast("היום שוכפל מאתמול", () => {
+        allData[curKey] = backup;
+        scheduleSave();
+        render();
+      });
+    });
+
+    document.getElementById("copyPrevWeekBtn").addEventListener("click", () => {
+      if (!isEditorUser || currentWeekIdx === 0) {
+        showToast("אין שבוע קודם לשכפול");
+        return;
+      }
+      if (!confirm("לשכפל את כל השבוע הקודם אל השבוע הנוכחי?")) return;
+      const prevWeek = weeks[currentWeekIdx - 1];
+      const curWeek = weeks[currentWeekIdx];
+      const backup = {};
+      curWeek.days.forEach((d, idx) => {
+        const ck = fmtKey(d);
+        const pk = fmtKey(prevWeek.days[idx]);
+        backup[ck] = JSON.parse(JSON.stringify(allData[ck] || {}));
+        if (allData[pk]) {
+          allData[ck] = JSON.parse(JSON.stringify(allData[pk]));
+        }
+      });
+      scheduleSave();
+      render();
+      showToast("השבוע שוכפל משבוע קודם", () => {
+        Object.keys(backup).forEach(ck => { allData[ck] = backup[ck]; });
+        scheduleSave();
+        render();
+      });
+    });
+
+    document.getElementById("clearDayBtn").addEventListener("click", () => {
+      if (!isEditorUser) return;
+      const curDate = weeks[currentWeekIdx].days[selectedDayIdx];
+      const curKey = fmtKey(curDate);
+      if (!allData[curKey] || Object.keys(allData[curKey]).length === 0) return;
+      const backup = JSON.parse(JSON.stringify(allData[curKey]));
+      allData[curKey] = {};
+      scheduleSave();
+      render();
+      showToast("היום נוקה", () => {
+        allData[curKey] = backup;
+        scheduleSave();
+        render();
+      });
+    });
+
     // Init
     renderWeekSelect();
+    jumpToToday();
     initFirebase();
     render();
     syncTopOffset();
