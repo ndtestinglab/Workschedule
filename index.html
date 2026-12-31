@@ -38,15 +38,19 @@
       direction: rtl;
     }
 
+    /* Sticky Top Wrapper (Header + Days Strip together) */
+    .top-sticky-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+    }
+
     /* Header */
     .header {
       background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
       color: #fff;
       padding: 14px 16px 12px;
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      box-shadow: 0 4px 14px rgba(30, 58, 138, 0.2);
     }
 
     .header-top {
@@ -155,9 +159,6 @@
       padding: 10px 12px;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 104px;
-      z-index: 40;
     }
     .day-pill {
       border: 1px solid var(--border);
@@ -455,27 +456,29 @@
 </head>
 <body>
 
-  <header class="header">
-    <div class="header-top">
-      <div class="brand">
-        <h1>סידור עבודה שבועי 2027</h1>
-        <p>מעבדת חומרים • תצוגת צוות מותאמת לנייד</p>
+  <div class="top-sticky-wrap">
+    <header class="header">
+      <div class="header-top">
+        <div class="brand">
+          <h1>סידור עבודה שבועי 2027</h1>
+          <p>מעבדת חומרים • תצוגת צוות מותאמת לנייד</p>
+        </div>
+        <div class="auth-bar">
+          <span id="roleBadge" class="badge-role">מצב צפייה</span>
+          <button id="editToggleBtn" class="btn-header hidden" type="button">מצב עריכה</button>
+          <button id="authBtn" class="btn-header primary" type="button">התחברות עורכים</button>
+        </div>
       </div>
-      <div class="auth-bar">
-        <span id="roleBadge" class="badge-role">מצב צפייה</span>
-        <button id="editToggleBtn" class="btn-header hidden" type="button">מצב עריכה</button>
-        <button id="authBtn" class="btn-header primary" type="button">התחברות עורכים</button>
+
+      <div class="week-picker">
+        <button id="prevWeekBtn" class="week-btn" type="button" title="שבוע קודם">›</button>
+        <select id="weekSelect" class="week-select"></select>
+        <button id="nextWeekBtn" class="week-btn" type="button" title="שבוע הבא">‹</button>
       </div>
-    </div>
+    </header>
 
-    <div class="week-picker">
-      <button id="prevWeekBtn" class="week-btn" type="button" title="שבוע קודם">›</button>
-      <select id="weekSelect" class="week-select"></select>
-      <button id="nextWeekBtn" class="week-btn" type="button" title="שבוע הבא">‹</button>
-    </div>
-  </header>
-
-  <nav id="daysStrip" class="days-strip"></nav>
+    <nav id="daysStrip" class="days-strip"></nav>
+  </div>
 
   <main class="container">
     <div class="sync-status">
