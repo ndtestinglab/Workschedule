@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>סידור עבודה שבועי 2027 - מעבדת חומרים</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --primary: #1e3a8a;
+      --primary-light: #2563eb;
+      --primary-soft: #eff6ff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+      direction: rtl;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
+      color: #fff;
+      padding: 14px 16px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 4px 14px rgba(30, 58, 138, 0.2);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.76rem;
+      opacity: 0.86;
+    }
+
+    .auth-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .badge-role {
+      font-size: 0.7rem;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      white-space: nowrap;
+    }
+    .badge-role.editor {
+      background: #22c55e;
+      color: #052e16;
+    }
+
+    .btn-header {
+      border: 1px solid rgba(255,255,255,0.3);
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-header.primary {
+      background: #fff;
+      color: var(--primary);
+      border-color: #fff;
+    }
+    .btn-header.active-edit {
+      background: #facc15;
+      color: #422006;
+      border-color: #facc15;
+    }
+
+    /* Week Picker */
+    .week-picker {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.12);
+      padding: 6px;
+      border-radius: 12px;
+    }
+    .week-btn {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .week-select {
+      flex: 1;
+      background: #fff;
+      color: var(--text);
+      border: none;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    /* Days Strip */
+    .days-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      padding: 10px 12px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 104px;
+      z-index: 40;
+    }
+    .day-pill {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 6px 2px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .day-pill .d-name {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .day-pill .d-num {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-top: 1px;
+    }
+    .day-pill.has-data::after {
+      content: "";
+      display: block;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--primary-light);
+      margin: 2px auto 0;
+    }
+    .day-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .day-pill.active .d-name {
+      color: rgba(255,255,255,0.85);
+    }
+    .day-pill.active.has-data::after {
+      background: #facc15;
+    }
+
+    /* Controls */
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    .sync-status {
+      font-size: 0.74rem;
+      color: var(--muted);
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .sync-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+      margin-left: 6px;
+    }
+    .sync-dot.online { background: var(--success); }
+    .sync-dot.local { background: #f59e0b; }
+
+    .controls-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .search-input {
+      flex: 1;
+      min-width: 150px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+    .chip-toggle {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 0 12px;
+      height: 40px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .chip-toggle.active {
+      background: var(--primary-soft);
+      border-color: var(--primary-light);
+      color: var(--primary);
+    }
+
+    /* Employee Cards */
+    .cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .emp-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+    }
+    .emp-card.assigned {
+      border-right: 4px solid var(--primary-light);
+    }
+    .emp-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .emp-name {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .btn-clear {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .fields-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .field-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .field-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 3px;
+      display: block;
+    }
+    .field-val {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      min-height: 20px;
+      word-break: break-word;
+    }
+    .field-val.empty {
+      color: #94a3b8;
+      font-weight: 400;
+    }
+    .field-input {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 7px 8px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+    .field-input:focus {
+      outline: none;
+      border-color: var(--primary-light);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    /* Weekly Table View */
+    .weekly-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      box-shadow: var(--shadow);
+    }
+    table.weekly-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+      font-size: 0.8rem;
+    }
+    .weekly-table th,
+    .weekly-table td {
+      border: 1px solid var(--border);
+      padding: 7px 6px;
+      text-align: center;
+      vertical-align: top;
+    }
+    .weekly-table th {
+      background: #1e3a8a;
+      color: #fff;
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+    }
+    .weekly-table td.name-col {
+      background: #f8fafc;
+      font-weight: 700;
+      text-align: right;
+      position: sticky;
+      right: 0;
+      min-width: 115px;
+      z-index: 2;
+    }
+    .cell-site {
+      font-weight: 700;
+      color: var(--primary);
+      display: block;
+    }
+    .cell-act {
+      font-size: 0.74rem;
+      color: var(--muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    /* Bottom Action Bar */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      right: 0;
+      left: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-around;
+      gap: 8px;
+      z-index: 50;
+      box-shadow: 0 -4px 12px rgba(15, 23, 42, 0.06);
+    }
+    .b-btn {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .b-btn.wa {
+      background: #dcfce7;
+      border-color: #86efac;
+      color: #166534;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 70px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .toast.show { opacity: 1; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="header-top">
+      <div class="brand">
+        <h1>סידור עבודה שבועי 2027</h1>
+        <p>מעבדת חומרים • תצוגת צוות מותאמת לנייד</p>
+      </div>
+      <div class="auth-bar">
+        <span id="roleBadge" class="badge-role">מצב צפייה</span>
+        <button id="editToggleBtn" class="btn-header hidden" type="button">מצב עריכה</button>
+        <button id="authBtn" class="btn-header primary" type="button">התחברות עורכים</button>
+      </div>
+    </div>
+
+    <div class="week-picker">
+      <button id="prevWeekBtn" class="week-btn" type="button" title="שבוע קודם">›</button>
+      <select id="weekSelect" class="week-select"></select>
+      <button id="nextWeekBtn" class="week-btn" type="button" title="שבוע הבא">‹</button>
+    </div>
+  </header>
+
+  <nav id="daysStrip" class="days-strip"></nav>
+
+  <main class="container">
+    <div class="sync-status">
+      <div><span id="syncDot" class="sync-dot local"></span><span id="syncText">טוען נתונים...</span></div>
+      <div id="assignedCount" style="font-weight:700;color:#1e3a8a;">0 משובצים</div>
+    </div>
+
+    <div class="controls-row">
+      <input id="searchInput" class="search-input" type="search" placeholder="חיפוש לפי שם עובד..." />
+      <button id="filterAssignedBtn" class="chip-toggle" type="button">משובצים בלבד</button>
+      <button id="viewModeBtn" class="chip-toggle" type="button">מבט שבועי</button>
+    </div>
+
+    <section id="dailyView" class="cards-list"></section>
+    <section id="weeklyView" class="weekly-wrap hidden"></section>
+  </main>
+
+  <div class="bottom-bar">
+    <button id="copyDayBtn" class="b-btn wa" type="button">העתק יום לווטסאפ</button>
+    <button id="copyWeekBtn" class="b-btn" type="button">העתק שבוע</button>
+    <button id="saveNowBtn" class="b-btn hidden" type="button" style="background:#dbeafe;border-color:#93c5fd;color:#1e3a8a;">שמור ענן</button>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- Firebase SDK (Compat v10 for simple single-file usage) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <script>
+    // =====================================================================
+    // 1. הגדרות Firebase - החלף בפרטי הפרויקט שלך מ-Firebase Console
+    // =====================================================================
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.appspot.com",
+      messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    // רשימת אימיילים של עורכים מורשים (חייבת להתאים גם ל-Firestore Rules!)
+    const ALLOWED_EDITORS = [
+      "itzikh@gmail.com"
+      // ניתן להוסיף כאן אימיילים נוספים, למשל: "lior@example.com"
+    ];
+
+    const EMPLOYEES = [
+      "יורם בן-עמרם",
+      "ליאור דוד פור",
+      "אלכס רונקין",
+      "יבגני רבלקין",
+      "בוריס איטקין",
+      "שגיב בן-חיים",
+      "יצחק חנוכה",
+      "יגבני נגרו",
+      "שלום בוזגלו",
+      "אדיר חטשואל",
+      "יוליה הנדלר",
+      "דניאל לודר",
+      "דיויד זירקין",
+      "יוסף ח'ורי"
+    ];
+
+    const DAY_NAMES = ["א'", "ב'", "ג'", "ד'", "ה'", "ו'", "ש'"];
+    const DAY_FULL = ["יום ראשון", "יום שני", "יום שלישי", "יום רביעי", "יום חמישי", "יום שישי", "יום שבת"];
+    const STORAGE_KEY = "material_lab_schedule_2027_v1";
+
+    // נתוני ברירת מחדל לשבוע הראשון (03/01/2027 - 09/01/2027)
+    const DEFAULT_DATA = {
+      "2027-01-03": {
+        "שגיב בן-חיים": { site: "נהריים", activity: "" },
+        "יצחק חנוכה": { site: "רוטנברג / ליילנד", activity: "" },
+        "יגבני נגרו": { site: "רוטנברג", activity: "כלי תחבורה" },
+        "שלום בוזגלו": { site: "רוטנברג / ליילנד", activity: "דוחות" },
+        "אדיר חטשואל": { site: "", activity: "כלי תחבורה" }
+      },
+      "2027-01-07": {
+        "דניאל לודר": { site: "לימודים", activity: "" }
+      }
+    };
+
+    // State
+    let allData = loadLocalData();
+    let weeks = buildWeeks2027();
+    let currentWeekIdx = 0;
+    let selectedDayIdx = 0;
+    let isEditMode = false;
+    let isEditorUser = false;
+    let filterAssignedOnly = false;
+    let isWeeklyView = false;
+    let searchTerm = "";
+    let db = null;
+    let auth = null;
+    let firebaseReady = false;
+    let saveTimer = null;
+
+    function buildWeeks2027() {
+      const list = [];
+      // התחלה ביום ראשון 03/01/2027 עד 26/12/2027
+      let d = new Date(2027, 0, 3);
+      const end = new Date(2027, 11, 26);
+      while (d <= end) {
+        const start = new Date(d);
+        const days = [];
+        for (let i = 0; i < 7; i++) {
+          const cur = new Date(start);
+          cur.setDate(start.getDate() + i);
+          days.push(cur);
+        }
+        list.push({ start, days });
+        d.setDate(d.getDate() + 7);
+      }
+      return list;
+    }
+
+    function fmtKey(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function fmtShort(date) {
+      return `${String(date.getDate()).padStart(2, "0")}/${String(date.getMonth() + 1).padStart(2, "0")}`;
+    }
+
+    function loadLocalData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function saveLocalData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(allData));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    function isConfigFilled() {
+      return firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY";
+    }
+
+    function initFirebase() {
+      const dot = document.getElementById("syncDot");
+      const text = document.getElementById("syncText");
+
+      if (!isConfigFilled() || typeof firebase === "undefined") {
+        dot.className = "sync-dot local";
+        text.textContent = "מצב מקומי (הזן firebaseConfig לסנכרון ענן)";
+        // במצב מקומי ללא config נאפשר לבדוק עריכה
+        isEditorUser = true;
+        updateAuthUI(null);
+        return;
+      }
+
+      try {
+        firebase.initializeApp(firebaseConfig);
+        auth = firebase.auth();
+        db = firebase.firestore();
+        firebaseReady = true;
+
+        dot.className = "sync-dot online";
+        text.textContent = "מסונכרן בזמן אמת (Firebase)";
+
+        // מאזין להתחברות
+        auth.onAuthStateChanged((user) => {
+          if (user && user.email) {
+            const email = user.email.toLowerCase();
+            isEditorUser = ALLOWED_EDITORS.map(e => e.toLowerCase()).includes(email);
+            if (!isEditorUser) isEditMode = false;
+            updateAuthUI(user);
+          } else {
+            isEditorUser = false;
+            isEditMode = false;
+            updateAuthUI(null);
+            // התחברות אנונימית שקטה לצפייה (אופציונלי)
+            if (!user) {
+              auth.signInAnonymously().catch(() => {});
+            }
+          }
+          render();
+        });
+
+        // האזנה בזמן אמת לשינויים ב-Firestore
+        db.collection("work_schedule").doc("year_2027").onSnapshot((doc) => {
+          if (doc.exists) {
+            const cloud = doc.data().days || {};
+            allData = Object.assign(JSON.parse(JSON.stringify(DEFAULT_DATA)), cloud);
+            saveLocalData();
+            render();
+          }
+        }, (err) => {
+          dot.className = "sync-dot local";
+          text.textContent = "שגיאת קריאה מ-Firestore: בדוק הרשאות";
+        });
+      } catch (e) {
+        dot.className = "sync-dot local";
+        text.textContent = "שגיאת אתחול Firebase — עובד מקומית";
+        isEditorUser = true;
+        updateAuthUI(null);
+      }
+    }
+
+    function updateAuthUI(user) {
+      const badge = document.getElementById("roleBadge");
+      const editBtn = document.getElementById("editToggleBtn");
+      const authBtn = document.getElementById("authBtn");
+      const saveNowBtn = document.getElementById("saveNowBtn");
+
+      if (!firebaseReady) {
+        badge.textContent = "מצב עריכה מקומי";
+        badge.className = "badge-role editor";
+        editBtn.classList.remove("hidden");
+        authBtn.classList.add("hidden");
+        saveNowBtn.classList.add("hidden");
+        return;
+      }
+
+      authBtn.classList.remove("hidden");
+      if (user && user.email) {
+        authBtn.textContent = "התנתקות";
+        if (isEditorUser) {
+          badge.textContent = "עורך מורשה";
+          badge.className = "badge-role editor";
+          editBtn.classList.remove("hidden");
+          saveNowBtn.classList.toggle("hidden", !isEditMode);
+        } else {
+          badge.textContent = "צפייה בלבד";
+          badge.className = "badge-role";
+          editBtn.classList.add("hidden");
+          saveNowBtn.classList.add("hidden");
+        }
+      } else {
+        authBtn.textContent = "התחברות עורכים";
+        badge.textContent = "צפייה בלבד";
+        badge.className = "badge-role";
+        editBtn.classList.add("hidden");
+        saveNowBtn.classList.add("hidden");
+      }
+
+      editBtn.textContent = isEditMode ? "סיים עריכה" : "מצב עריכה";
+      editBtn.classList.toggle("active-edit", isEditMode);
+    }
+
+    function saveToCloud() {
+      saveLocalData();
+      if (!firebaseReady || !isEditorUser) return;
+      const text = document.getElementById("syncText");
+      text.textContent = "שומר לענן...";
+      db.collection("work_schedule").doc("year_2027").set(
+        { days: allData, updatedAt: firebase.firestore.FieldValue.serverTimestamp() },
+        { merge: true }
+      ).then(() => {
+        text.textContent = "נשמר ומסונכרן בענן ✓";
+      }).catch(() => {
+        text.textContent = "שגיאה בשמירה (אין הרשאת עריכה)";
+        showToast("אין הרשאה לשמור ל-Firestore");
+      });
+    }
+
+    function scheduleSave() {
+      saveLocalData();
+      if (saveTimer) clearTimeout(saveTimer);
+      saveTimer = setTimeout(saveToCloud, 700);
+    }
+
+    function getEntry(dateKey, emp) {
+      return (allData[dateKey] && allData[dateKey][emp]) ? allData[dateKey][emp] : { site: "", activity: "" };
+    }
+
+    function setEntry(dateKey, emp, field, value) {
+      if (!allData[dateKey]) allData[dateKey] = {};
+      if (!allData[dateKey][emp]) allData[dateKey][emp] = { site: "", activity: "" };
+      allData[dateKey][emp][field] = value;
+      scheduleSave();
+    }
+
+    function renderWeekSelect() {
+      const sel = document.getElementById("weekSelect");
+      sel.innerHTML = "";
+      weeks.forEach((w, idx) => {
+        const opt = document.createElement("option");
+        opt.value = idx;
+        opt.textContent = `שבוע ${fmtShort(w.days[0])} – ${fmtShort(w.days[6])}`;
+        if (idx === currentWeekIdx) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    function renderDaysStrip() {
+      const strip = document.getElementById("daysStrip");
+      strip.innerHTML = "";
+      const week = weeks[currentWeekIdx];
+      week.days.forEach((d, idx) => {
+        const key = fmtKey(d);
+        const dayObj = allData[key] || {};
+        const hasAny = EMPLOYEES.some(e => {
+          const x = dayObj[e];
+          return x && ((x.site && x.site.trim()) || (x.activity && x.activity.trim()));
+        });
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `day-pill${idx === selectedDayIdx ? " active" : ""}${hasAny ? " has-data" : ""}`;
+        btn.innerHTML = `<span class="d-name">${DAY_NAMES[idx]}</span><span class="d-num">${d.getDate()}</span>`;
+        btn.addEventListener("click", () => {
+          selectedDayIdx = idx;
+          render();
+        });
+        strip.appendChild(btn);
+      });
+    }
+
+    function renderDaily() {
+      const container = document.getElementById("dailyView");
+      container.innerHTML = "";
+      const dateObj = weeks[currentWeekIdx].days[selectedDayIdx];
+      const key = fmtKey(dateObj);
+
+      let assignedTotal = 0;
+      EMPLOYEES.forEach(emp => {
+        const e = getEntry(key, emp);
+        if ((e.site && e.site.trim()) || (e.activity && e.activity.trim())) assignedTotal++;
+      });
+      document.getElementById("assignedCount").textContent = `${assignedTotal} משובצים • ${DAY_FULL[selectedDayIdx]} ${fmtShort(dateObj)}`;
+
+      EMPLOYEES.forEach(emp => {
+        if (searchTerm && !emp.includes(searchTerm)) return;
+        const entry = getEntry(key, emp);
+        const isAssigned = Boolean((entry.site && entry.site.trim()) || (entry.activity && entry.activity.trim()));
+        if (filterAssignedOnly && !isAssigned && !isEditMode) return;
+
+        const card = document.createElement("div");
+        card.className = `emp-card${isAssigned ? " assigned" : ""}`;
+
+        const head = document.createElement("div");
+        head.className = "emp-head";
+        const nameEl = document.createElement("div");
+        nameEl.className = "emp-name";
+        nameEl.textContent = emp;
+        head.appendChild(nameEl);
+
+        if (isEditMode && isEditorUser) {
+          const clr = document.createElement("button");
+          clr.type = "button";
+          clr.className = "btn-clear";
+          clr.title = "נקה שיבוץ";
+          clr.textContent = "×";
+          clr.addEventListener("click", () => {
+            setEntry(key, emp, "site", "");
+            setEntry(key, emp, "activity", "");
+            render();
+          });
+          head.appendChild(clr);
+        }
+        card.appendChild(head);
+
+        const grid = document.createElement("div");
+        grid.className = "fields-grid";
+
+        // אתר
+        const siteBox = document.createElement("div");
+        siteBox.className = "field-box";
+        siteBox.innerHTML = `<span class="field-label">אתר</span>`;
+        if (isEditMode && isEditorUser) {
+          const inp = document.createElement("input");
+          inp.type = "text";
+          inp.className = "field-input";
+          inp.placeholder = "הקלד אתר...";
+          inp.value = entry.site || "";
+          inp.addEventListener("input", () => setEntry(key, emp, "site", inp.value));
+          siteBox.appendChild(inp);
+        } else {
+          const val = document.createElement("div");
+          val.className = `field-val${entry.site ? "" : " empty"}`;
+          val.textContent = entry.site || "—";
+          siteBox.appendChild(val);
+        }
+
+        // פעילות
+        const actBox = document.createElement("div");
+        actBox.className = "field-box";
+        actBox.innerHTML = `<span class="field-label">פעילות</span>`;
+        if (isEditMode && isEditorUser) {
+          const inp = document.createElement("input");
+          inp.type = "text";
+          inp.className = "field-input";
+          inp.placeholder = "הקלד פעילות...";
+          inp.value = entry.activity || "";
+          inp.addEventListener("input", () => setEntry(key, emp, "activity", inp.value));
+          actBox.appendChild(inp);
+        } else {
+          const val = document.createElement("div");
+          val.className = `field-val${entry.activity ? "" : " empty"}`;
+          val.textContent = entry.activity || "—";
+          actBox.appendChild(val);
+        }
+
+        grid.appendChild(siteBox);
+        grid.appendChild(actBox);
+        card.appendChild(grid);
+        container.appendChild(card);
+      });
+    }
+
+    function renderWeekly() {
+      const wrap = document.getElementById("weeklyView");
+      const week = weeks[currentWeekIdx];
+      let html = `<table class="weekly-table"><thead><tr><th class="name-col">עובד</th>`;
+      week.days.forEach((d, idx) => {
+        html += `<th>${DAY_NAMES[idx]}<br>${fmtShort(d)}</th>`;
+      });
+      html += `</tr></thead><tbody>`;
+
+      EMPLOYEES.forEach(emp => {
+        if (searchTerm && !emp.includes(searchTerm)) return;
+        html += `<tr><td class="name-col">${emp}</td>`;
+        week.days.forEach(d => {
+          const e = getEntry(fmtKey(d), emp);
+          const s = e.site ? `<span class="cell-site">${e.site}</span>` : "";
+          const a = e.activity ? `<span class="cell-act">${e.activity}</span>` : "";
+          html += `<td>${s || a ? s + a : "—"}</td>`;
+        });
+        html += `</tr>`;
+      });
+      html += `</tbody></table>`;
+      wrap.innerHTML = html;
+    }
+
+    function render() {
+      renderDaysStrip();
+      const dailyEl = document.getElementById("dailyView");
+      const weeklyEl = document.getElementById("weeklyView");
+      const viewBtn = document.getElementById("viewModeBtn");
+      viewBtn.textContent = isWeeklyView ? "תצוגה יומית" : "מבט שבועי";
+      viewBtn.classList.toggle("active", isWeeklyView);
+
+      if (isWeeklyView) {
+        dailyEl.classList.add("hidden");
+        weeklyEl.classList.remove("hidden");
+        renderWeekly();
+      } else {
+        weeklyEl.classList.add("hidden");
+        dailyEl.classList.remove("hidden");
+        renderDaily();
+      }
+    }
+
+    function copyText(text, msg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+      } else {
+        fallbackCopy(text, msg);
+      }
+    }
+
+    function fallbackCopy(text, msg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); showToast(msg); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    // Event bindings
+    document.getElementById("weekSelect").addEventListener("change", (e) => {
+      currentWeekIdx = parseInt(e.target.value, 10) || 0;
+      render();
+    });
+    document.getElementById("prevWeekBtn").addEventListener("click", () => {
+      if (currentWeekIdx > 0) {
+        currentWeekIdx--;
+        document.getElementById("weekSelect").value = currentWeekIdx;
+        render();
+      }
+    });
+    document.getElementById("nextWeekBtn").addEventListener("click", () => {
+      if (currentWeekIdx < weeks.length - 1) {
+        currentWeekIdx++;
+        document.getElementById("weekSelect").value = currentWeekIdx;
+        render();
+      }
+    });
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      searchTerm = e.target.value.trim();
+      render();
+    });
+    document.getElementById("filterAssignedBtn").addEventListener("click", (e) => {
+      filterAssignedOnly = !filterAssignedOnly;
+      e.target.classList.toggle("active", filterAssignedOnly);
+      render();
+    });
+    document.getElementById("viewModeBtn").addEventListener("click", () => {
+      isWeeklyView = !isWeeklyView;
+      render();
+    });
+    document.getElementById("editToggleBtn").addEventListener("click", () => {
+      if (!isEditorUser) return;
+      isEditMode = !isEditMode;
+      updateAuthUI(auth ? auth.currentUser : null);
+      render();
+    });
+    document.getElementById("saveNowBtn").addEventListener("click", () => {
+      saveToCloud();
+      showToast("נשמר בענן");
+    });
+    document.getElementById("authBtn").addEventListener("click", () => {
+      if (!firebaseReady) return;
+      if (auth.currentUser && auth.currentUser.email) {
+        auth.signOut();
+      } else {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        auth.signInWithPopup(provider).catch((err) => {
+          showToast("שגיאת התחברות: " + err.message);
+        });
+      }
+    });
+    document.getElementById("copyDayBtn").addEventListener("click", () => {
+      const d = weeks[currentWeekIdx].days[selectedDayIdx];
+      const key = fmtKey(d);
+      let out = `*סידור עבודה - ${DAY_FULL[selectedDayIdx]} (${fmtShort(d)})*\n`;
+      let count = 0;
+      EMPLOYEES.forEach(emp => {
+        const e = getEntry(key, emp);
+        if ((e.site && e.site.trim()) || (e.activity && e.activity.trim())) {
+          const parts = [];
+          if (e.site) parts.push(`אתר: ${e.site}`);
+          if (e.activity) parts.push(`פעילות: ${e.activity}`);
+          out += `• ${emp} — ${parts.join(" | ")}\n`;
+          count++;
+        }
+      });
+      if (!count) out += "אין שיבוצים רשומים ליום זה.";
+      copyText(out.trim(), "הסיכום היומי הועתק לווטסאפ");
+    });
+    document.getElementById("copyWeekBtn").addEventListener("click", () => {
+      const w = weeks[currentWeekIdx];
+      let out = `*סידור עבודה שבועי (${fmtShort(w.days[0])} – ${fmtShort(w.days[6])})*\n\n`;
+      w.days.forEach((d, idx) => {
+        const key = fmtKey(d);
+        const lines = [];
+        EMPLOYEES.forEach(emp => {
+          const e = getEntry(key, emp);
+          if ((e.site && e.site.trim()) || (e.activity && e.activity.trim())) {
+            const parts = [];
+            if (e.site) parts.push(e.site);
+            if (e.activity) parts.push(e.activity);
+            lines.push(`• ${emp}: ${parts.join(" | ")}`);
+          }
+        });
+        if (lines.length) {
+          out += `*${DAY_FULL[idx]} (${fmtShort(d)})*\n${lines.join("\n")}\n\n`;
+        }
+      });
+      copyText(out.trim(), "הסיכום השבועי הועתק");
+    });
+
+    // Init
+    renderWeekSelect();
+    initFirebase();
+    render();
+  </script>
+</body>
+</html>
