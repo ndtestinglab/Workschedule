@@ -853,15 +853,23 @@
 
         // האזנה בזמן אמת לשינויים ב-Firestore
         db.collection("work_schedule").doc("year_2027").onSnapshot((doc) => {
-          if (doc.exists) {
-            const data = doc.data();
-            const cloud = data.days || {};
-            allData = Object.assign(JSON.parse(JSON.stringify(DEFAULT_DATA)), cloud);
-            if (Array.isArray(data.employees) && data.employees.length) {
-              EMPLOYEES = data.employees;
-              saveEmployeesLocal();
-            }
-            saveLocalData();
+          if (!doc.exists) return;
+          // התעלמות מעדכון מקומי שלנו בזמן הקלדה כדי לא לאבד פוקוס מהמקלדת
+          if (doc.metadata && doc.metadata.hasPendingWrites) return;
+
+          const data = doc.data();
+          const cloud = data.days || {};
+          allData = Object.assign(JSON.parse(JSON.stringify(DEFAULT_DATA)), cloud);
+          if (Array.isArray(data.employees) && data.employees.length) {
+            EMPLOYEES = data.employees;
+            saveEmployeesLocal();
+          }
+          saveLocalData();
+
+          // אם המשתמש כרגע מקליד באחת התיבות — לא לצייר מחדש את המסך (מונע סגירת מקלדת)
+          const active = document.activeElement;
+          const isTypingInField = active && (active.classList.contains("field-input") || active.id === "newEmpInput" || active.id === "searchInput");
+          if (!isTypingInField) {
             render();
           }
         }, (err) => {
