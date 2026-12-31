@@ -338,25 +338,92 @@
       color: #94a3b8;
       font-weight: 400;
     }
-    .field-box.vacation {
+    .fields-grid.merged {
+      grid-template-columns: 1fr;
+    }
+    /* ורוד: חופש, נופש on, השתלמות */
+    .emp-card.status-pink {
       background: #fce7f3;
       border-color: #f472b6;
+      border-right: 4px solid #db2777;
     }
-    .field-box.vacation .field-label {
-      color: #9d174d;
+    .emp-card.status-pink .emp-name { color: #831843; }
+    .emp-card.status-pink .field-box {
+      background: #fdf2f8;
+      border-color: #f472b6;
     }
-    .field-box.vacation .field-val,
-    .field-box.vacation .field-input {
+    .emp-card.status-pink .field-label { color: #9d174d; }
+    .emp-card.status-pink .field-val,
+    .emp-card.status-pink .field-input {
       color: #831843;
       border-color: #f472b6;
-      background: #fdf2f8;
+      background: #ffffff;
     }
-    .weekly-table td.vacation-cell {
-      background: #fce7f3;
+    .weekly-table td.status-pink { background: #fce7f3; }
+    .weekly-table td.status-pink .cell-site { color: #9d174d; font-weight: 700; }
+
+    /* ירוק בהיר: לימודים */
+    .emp-card.status-green {
+      background: #dcfce7;
+      border-color: #86efac;
+      border-right: 4px solid #16a34a;
     }
-    .weekly-table td.vacation-cell .cell-site {
-      color: #9d174d;
+    .emp-card.status-green .emp-name { color: #14532d; }
+    .emp-card.status-green .field-box {
+      background: #f0fdf4;
+      border-color: #86efac;
     }
+    .emp-card.status-green .field-label { color: #166534; }
+    .emp-card.status-green .field-val,
+    .emp-card.status-green .field-input {
+      color: #14532d;
+      border-color: #86efac;
+      background: #ffffff;
+    }
+    .weekly-table td.status-green { background: #dcfce7; }
+    .weekly-table td.status-green .cell-site { color: #166534; font-weight: 700; }
+
+    /* סגול: מילואים */
+    .emp-card.status-purple {
+      background: #f3e8ff;
+      border-color: #d8b4fe;
+      border-right: 4px solid #9333ea;
+    }
+    .emp-card.status-purple .emp-name { color: #581c87; }
+    .emp-card.status-purple .field-box {
+      background: #faf5ff;
+      border-color: #d8b4fe;
+    }
+    .emp-card.status-purple .field-label { color: #6b21a8; }
+    .emp-card.status-purple .field-val,
+    .emp-card.status-purple .field-input {
+      color: #581c87;
+      border-color: #d8b4fe;
+      background: #ffffff;
+    }
+    .weekly-table td.status-purple { background: #f3e8ff; }
+    .weekly-table td.status-purple .cell-site { color: #6b21a8; font-weight: 700; }
+
+    /* כתום בהיר: חופש לילה */
+    .emp-card.status-orange {
+      background: #ffedd5;
+      border-color: #fdba74;
+      border-right: 4px solid #ea580c;
+    }
+    .emp-card.status-orange .emp-name { color: #7c2d12; }
+    .emp-card.status-orange .field-box {
+      background: #fff7ed;
+      border-color: #fdba74;
+    }
+    .emp-card.status-orange .field-label { color: #9a3412; }
+    .emp-card.status-orange .field-val,
+    .emp-card.status-orange .field-input {
+      color: #7c2d12;
+      border-color: #fdba74;
+      background: #ffffff;
+    }
+    .weekly-table td.status-orange { background: #ffedd5; }
+    .weekly-table td.status-orange .cell-site { color: #9a3412; font-weight: 700; }
     .emp-mgr-box {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -583,6 +650,15 @@
     <option value="אילת"></option>
     <option value="איתן"></option>
     <option value="הר טוב"></option>
+    <option value="חפציבה"></option>
+    <option value="קיסריה"></option>
+    <option value="כינורות"></option>
+    <option value="חופש"></option>
+    <option value="לימודים"></option>
+    <option value="נופש On"></option>
+    <option value="השתלמות"></option>
+    <option value="מילואים"></option>
+    <option value="חופש לילה"></option>
   </datalist>
 
   <!-- Firebase SDK (Compat v10 for simple single-file usage) -->
@@ -909,6 +985,16 @@
       });
     }
 
+    function getStatusClass(siteText) {
+      const s = (siteText || "").trim().toLowerCase();
+      if (!s) return "";
+      if (s.includes("חופש לילה")) return "status-orange";
+      if (s.includes("חופש") || s.includes("נופש on") || s.includes("השתלמות")) return "status-pink";
+      if (s.includes("לימודים")) return "status-green";
+      if (s.includes("מילואים")) return "status-purple";
+      return "";
+    }
+
     function renderDaily() {
       const container = document.getElementById("dailyView");
       container.innerHTML = "";
@@ -928,8 +1014,9 @@
         const isAssigned = Boolean((entry.site && entry.site.trim()) || (entry.activity && entry.activity.trim()));
         if (filterAssignedOnly && !isAssigned && !isEditMode) return;
 
+        const statusCls = getStatusClass(entry.site);
         const card = document.createElement("div");
-        card.className = `emp-card${isAssigned ? " assigned" : ""}`;
+        card.className = `emp-card${isAssigned ? " assigned" : ""}${statusCls ? " " + statusCls : ""}`;
 
         const head = document.createElement("div");
         head.className = "emp-head";
@@ -974,13 +1061,20 @@
         card.appendChild(head);
 
         const grid = document.createElement("div");
-        grid.className = "fields-grid";
+        grid.className = `fields-grid${statusCls ? " merged" : ""}`;
 
-        // אתר (כולל צביעה אוטומטית לורוד אם רשום "חופש")
-        const isVac = (entry.site || "").includes("חופש");
+        // אתר (או שדה ממוזג עבור חופש / נופש On / השתלמות / לימודים / מילואים / חופש לילה)
         const siteBox = document.createElement("div");
-        siteBox.className = `field-box${isVac ? " vacation" : ""}`;
-        siteBox.innerHTML = `<span class="field-label">אתר</span>`;
+        siteBox.className = "field-box";
+        const siteLabel = document.createElement("span");
+        siteLabel.className = "field-label";
+        siteLabel.textContent = statusCls ? "אתר / סטטוס" : "אתר";
+        siteBox.appendChild(siteLabel);
+
+        const actBox = document.createElement("div");
+        actBox.className = "field-box";
+        actBox.innerHTML = `<span class="field-label">פעילות</span>`;
+
         if (isEditMode && isEditorUser) {
           const inp = document.createElement("input");
           inp.type = "text";
@@ -990,33 +1084,33 @@
           inp.value = entry.site || "";
           inp.addEventListener("input", () => {
             setEntry(key, emp, "site", inp.value);
-            siteBox.classList.toggle("vacation", inp.value.includes("חופש"));
+            const newStatus = getStatusClass(inp.value);
+            card.className = `emp-card${(inp.value.trim() || (entry.activity || "").trim()) ? " assigned" : ""}${newStatus ? " " + newStatus : ""}`;
+            grid.className = `fields-grid${newStatus ? " merged" : ""}`;
+            siteLabel.textContent = newStatus ? "אתר / סטטוס" : "אתר";
+            actBox.classList.toggle("hidden", Boolean(newStatus));
           });
           siteBox.appendChild(inp);
+
+          const actInp = document.createElement("input");
+          actInp.type = "text";
+          actInp.className = "field-input";
+          actInp.placeholder = "הקלד פעילות...";
+          actInp.value = entry.activity || "";
+          actInp.addEventListener("input", () => setEntry(key, emp, "activity", actInp.value));
+          actBox.appendChild(actInp);
+          if (statusCls) actBox.classList.add("hidden");
         } else {
           const val = document.createElement("div");
           val.className = `field-val${entry.site ? "" : " empty"}`;
           val.textContent = entry.site || "—";
           siteBox.appendChild(val);
-        }
 
-        // פעילות
-        const actBox = document.createElement("div");
-        actBox.className = "field-box";
-        actBox.innerHTML = `<span class="field-label">פעילות</span>`;
-        if (isEditMode && isEditorUser) {
-          const inp = document.createElement("input");
-          inp.type = "text";
-          inp.className = "field-input";
-          inp.placeholder = "הקלד פעילות...";
-          inp.value = entry.activity || "";
-          inp.addEventListener("input", () => setEntry(key, emp, "activity", inp.value));
-          actBox.appendChild(inp);
-        } else {
-          const val = document.createElement("div");
-          val.className = `field-val${entry.activity ? "" : " empty"}`;
-          val.textContent = entry.activity || "—";
-          actBox.appendChild(val);
+          const actVal = document.createElement("div");
+          actVal.className = `field-val${entry.activity ? "" : " empty"}`;
+          actVal.textContent = entry.activity || "—";
+          actBox.appendChild(actVal);
+          if (statusCls) actBox.classList.add("hidden");
         }
 
         grid.appendChild(siteBox);
@@ -1040,10 +1134,11 @@
         html += `<tr><td class="name-col">${emp}</td>`;
         week.days.forEach(d => {
           const e = getEntry(fmtKey(d), emp);
-          const vacCls = (e.site || "").includes("חופש") ? ' class="vacation-cell"' : "";
+          const stCls = getStatusClass(e.site);
+          const tdCls = stCls ? ` class="${stCls}"` : "";
           const s = e.site ? `<span class="cell-site">${e.site}</span>` : "";
-          const a = e.activity ? `<span class="cell-act">${e.activity}</span>` : "";
-          html += `<td${vacCls}>${s || a ? s + a : "—"}</td>`;
+          const a = (!stCls && e.activity) ? `<span class="cell-act">${e.activity}</span>` : "";
+          html += `<td${tdCls}>${s || a ? s + a : "—"}</td>`;
         });
         html += `</tr>`;
       });
