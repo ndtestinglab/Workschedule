@@ -38,10 +38,13 @@
       direction: rtl;
     }
 
-    /* Sticky Top Wrapper (Header + Days Strip together) */
+    /* Fixed Top Wrapper (Header + Days Strip locked to top) */
     .top-sticky-wrap {
-      position: sticky;
+      position: fixed;
       top: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
       z-index: 50;
       box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
     }
@@ -1048,10 +1051,20 @@
       copyText(out.trim(), "הסיכום השבועי הועתק");
     });
 
+    function syncTopOffset() {
+      const wrap = document.querySelector(".top-sticky-wrap");
+      if (wrap) {
+        document.body.style.paddingTop = wrap.offsetHeight + "px";
+      }
+    }
+    window.addEventListener("resize", syncTopOffset);
+
     // Init
     renderWeekSelect();
     initFirebase();
     render();
+    syncTopOffset();
+    setTimeout(syncTopOffset, 150);
   </script>
 </body>
 </html>
