@@ -480,53 +480,150 @@
       box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
     }
 
-    /* Weekly Table View */
+    /* Weekly Table View - Modern Visual Grid */
+    .weekly-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+    .legend-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+    .legend-pill.pink { background: #fce7f3; color: #9d174d; border-color: #f472b6; }
+    .legend-pill.green { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .legend-pill.purple { background: #f3e8ff; color: #6b21a8; border-color: #d8b4fe; }
+    .legend-pill.orange { background: #ffedd5; color: #9a3412; border-color: #fdba74; }
+    .legend-pill.work { background: #eff6ff; color: #1e3a8a; border-color: #bfdbfe; }
+
     .weekly-wrap {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
       box-shadow: var(--shadow);
+      padding-bottom: 4px;
     }
     table.weekly-table {
       width: 100%;
-      border-collapse: collapse;
-      min-width: 680px;
-      font-size: 0.8rem;
+      border-collapse: separate;
+      border-spacing: 0;
+      min-width: 440px;
+      font-size: 0.74rem;
     }
     .weekly-table th,
     .weekly-table td {
-      border: 1px solid var(--border);
-      padding: 7px 6px;
+      border-bottom: 1px solid var(--border);
+      border-left: 1px solid var(--border);
+      padding: 6px 4px;
       text-align: center;
-      vertical-align: top;
+      vertical-align: middle;
+      min-width: 68px;
     }
     .weekly-table th {
-      background: #1e3a8a;
+      background: linear-gradient(180deg, #1e3a8a 0%, #1e40af 100%);
       color: #fff;
       font-weight: 700;
       position: sticky;
       top: 0;
+      z-index: 3;
+      padding: 9px 6px;
+      font-size: 0.76rem;
     }
-    .weekly-table td.name-col {
+    .weekly-table th .th-day {
+      display: block;
+      font-size: 0.82rem;
+    }
+    .weekly-table th .th-date {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 500;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+    .weekly-table th.is-today {
+      background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+      box-shadow: inset 0 -3px 0 #facc15;
+    }
+    .weekly-table th.is-weekend {
+      background: #334155;
+      opacity: 0.92;
+    }
+    .weekly-table td.name-col,
+    .weekly-table th.name-col {
       background: #f8fafc;
       font-weight: 700;
       text-align: right;
       position: sticky;
       right: 0;
-      min-width: 115px;
-      z-index: 2;
+      width: 1%;
+      min-width: 78px;
+      max-width: 96px;
+      z-index: 4;
+      border-left: 2px solid #cbd5e1;
+      padding: 6px 6px;
+      font-size: 0.73rem;
+      line-height: 1.2;
+      white-space: normal;
+      word-break: break-word;
+    }
+    .weekly-table th.name-col {
+      background: #1e3a8a;
+      color: #fff;
+      z-index: 5;
+      border-left: 2px solid rgba(255,255,255,0.25);
+    }
+    .weekly-table tr:nth-child(even) td:not(.status-pink):not(.status-green):not(.status-purple):not(.status-orange):not(.name-col) {
+      background: #f8fafc;
+    }
+    .weekly-table tr.is-fav-row td.name-col {
+      background: #fef9c3;
+      color: #854d0e;
+    }
+    .weekly-table td.is-today-col {
+      box-shadow: inset 2px 0 0 rgba(37,99,235,0.22), inset -2px 0 0 rgba(37,99,235,0.22);
+    }
+    .weekly-table td.empty-cell {
+      color: #cbd5e1;
+      font-size: 0.9rem;
+    }
+    .cell-chip {
+      display: inline-block;
+      width: 100%;
+      padding: 4px 5px;
+      border-radius: 8px;
+      line-height: 1.25;
+    }
+    .weekly-table td:not(.status-pink):not(.status-green):not(.status-purple):not(.status-orange) .cell-chip {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
     }
     .cell-site {
       font-weight: 700;
       color: var(--primary);
       display: block;
+      font-size: 0.77rem;
     }
     .cell-act {
-      font-size: 0.74rem;
-      color: var(--muted);
+      font-size: 0.69rem;
+      color: #475569;
       display: block;
       margin-top: 2px;
+      font-weight: 500;
+    }
+    .weekly-hint {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 6px;
     }
 
     /* Bottom Action Bar */
@@ -863,7 +960,7 @@
     let isEditMode = false;
     let isEditorUser = false;
     let filterAssignedOnly = false;
-    let isWeeklyView = false;
+    let isWeeklyView = true;
     let searchTerm = "";
     let db = null;
     let auth = null;
@@ -1104,17 +1201,37 @@
       });
     }
 
+    function dayHasAnyData(dateObj) {
+      const key = fmtKey(dateObj);
+      const dayObj = allData[key] || {};
+      return EMPLOYEES.some(e => {
+        const x = dayObj[e];
+        return x && ((x.site && x.site.trim()) || (x.activity && x.activity.trim()));
+      });
+    }
+
+    function getVisibleDayIndices(week) {
+      const indices = [];
+      week.days.forEach((d, idx) => {
+        const isWknd = (idx === 5 || idx === 6);
+        if (!isEditMode && isWknd && !dayHasAnyData(d)) return;
+        indices.push(idx);
+      });
+      return indices;
+    }
+
     function renderDaysStrip() {
       const strip = document.getElementById("daysStrip");
       strip.innerHTML = "";
       const week = weeks[currentWeekIdx];
-      week.days.forEach((d, idx) => {
-        const key = fmtKey(d);
-        const dayObj = allData[key] || {};
-        const hasAny = EMPLOYEES.some(e => {
-          const x = dayObj[e];
-          return x && ((x.site && x.site.trim()) || (x.activity && x.activity.trim()));
-        });
+      const visIdx = getVisibleDayIndices(week);
+      strip.style.gridTemplateColumns = `repeat(${visIdx.length}, 1fr)`;
+      if (!visIdx.includes(selectedDayIdx) && visIdx.length > 0) {
+        selectedDayIdx = visIdx[0];
+      }
+      visIdx.forEach((idx) => {
+        const d = week.days[idx];
+        const hasAny = dayHasAnyData(d);
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = `day-pill${idx === selectedDayIdx ? " active" : ""}${hasAny ? " has-data" : ""}`;
@@ -1339,26 +1456,55 @@
     function renderWeekly() {
       const wrap = document.getElementById("weeklyView");
       const week = weeks[currentWeekIdx];
-      let html = `<table class="weekly-table"><thead><tr><th class="name-col">עובד</th>`;
-      week.days.forEach((d, idx) => {
-        html += `<th>${DAY_NAMES[idx]}<br>${fmtShort(d)}</th>`;
+      const todayKey = fmtKey(new Date());
+
+      let html = `<div style="padding:10px 10px 4px;">
+        <div class="weekly-legend">
+          <span class="legend-pill work">שיבוץ אתר</span>
+          <span class="legend-pill pink">חופש / נופש On / השתלמות</span>
+          <span class="legend-pill green">לימודים</span>
+          <span class="legend-pill purple">מילואים</span>
+          <span class="legend-pill orange">חופש לילה</span>
+        </div>
+      </div>`;
+
+      const visIdx = getVisibleDayIndices(week);
+      html += `<table class="weekly-table"><thead><tr><th class="name-col">עובד</th>`;
+      visIdx.forEach((idx) => {
+        const d = week.days[idx];
+        const isToday = fmtKey(d) === todayKey;
+        const isWknd = (idx === 5 || idx === 6);
+        const thCls = `${isToday ? "is-today" : ""}${isWknd ? " is-weekend" : ""}`.trim();
+        html += `<th class="${thCls}"><span class="th-day">${DAY_NAMES[idx]}${isToday ? " • היום" : ""}</span><span class="th-date">${fmtShort(d)}</span></th>`;
       });
       html += `</tr></thead><tbody>`;
 
-      EMPLOYEES.forEach(emp => {
+      const orderedEmps = EMPLOYEES.slice();
+      if (favEmp && orderedEmps.includes(favEmp)) {
+        orderedEmps.sort((a, b) => (a === favEmp ? -1 : b === favEmp ? 1 : 0));
+      }
+
+      orderedEmps.forEach(emp => {
         if (searchTerm && !emp.includes(searchTerm)) return;
-        html += `<tr><td class="name-col">${emp}</td>`;
-        week.days.forEach((d, dIdx) => {
-          const e = getEntry(fmtKey(d), emp);
+        const isFav = (emp === favEmp);
+        html += `<tr class="${isFav ? "is-fav-row" : ""}"><td class="name-col">${isFav ? "★ " : ""}${emp}</td>`;
+        visIdx.forEach((dIdx) => {
+          const d = week.days[dIdx];
+          const dk = fmtKey(d);
+          const isToday = (dk === todayKey);
+          const e = getEntry(dk, emp);
           const stCls = getStatusClass(e.site);
-          const tdCls = ` class="clickable-cell${stCls ? " " + stCls : ""}"`;
+          const hasAny = Boolean((e.site && e.site.trim()) || (e.activity && e.activity.trim()));
+          const tdCls = `clickable-cell${stCls ? " " + stCls : ""}${isToday ? " is-today-col" : ""}${!hasAny ? " empty-cell" : ""}`;
           const s = e.site ? `<span class="cell-site">${e.site}</span>` : "";
           const a = (!stCls && e.activity) ? `<span class="cell-act">${e.activity}</span>` : "";
-          html += `<td${tdCls} data-day="${dIdx}">${s || a ? s + a : "—"}</td>`;
+          const inner = hasAny ? `<div class="cell-chip">${s}${a}</div>` : "·";
+          html += `<td class="${tdCls}" data-day="${dIdx}">${inner}</td>`;
         });
         html += `</tr>`;
       });
       html += `</tbody></table>`;
+      html += `<div class="weekly-hint">טיפ: לחיצה על כל משבצת בטבלה תפתח ישירות את היום הזה בתצוגה היומית</div>`;
       wrap.innerHTML = html;
       wrap.querySelectorAll("td[data-day]").forEach(td => {
         td.addEventListener("click", () => {
@@ -1444,6 +1590,10 @@
     document.getElementById("editToggleBtn").addEventListener("click", () => {
       if (!isEditorUser) return;
       isEditMode = !isEditMode;
+      if (isEditMode) {
+        isWeeklyView = false;
+        jumpToToday();
+      }
       updateAuthUI(auth ? auth.currentUser : null);
       render();
     });
