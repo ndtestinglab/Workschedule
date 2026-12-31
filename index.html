@@ -559,21 +559,45 @@
     }
     .weekly-table td.name-col,
     .weekly-table th.name-col {
-      background: #f8fafc;
-      font-weight: 700;
+      background: #e2e8f0;
+      color: #0f172a;
+      font-weight: 800;
       text-align: right;
+      vertical-align: middle;
       position: sticky;
       right: 0;
       width: 1%;
       min-width: 78px;
-      max-width: 96px;
+      max-width: 98px;
       z-index: 4;
-      border-left: 2px solid #cbd5e1;
-      padding: 6px 6px;
-      font-size: 0.73rem;
-      line-height: 1.2;
-      white-space: normal;
-      word-break: break-word;
+      border-left: 2px solid #94a3b8;
+      padding: 7px 8px;
+      font-size: 0.76rem;
+      line-height: 1.25;
+    }
+    .weekly-table tr:nth-child(even) td.name-col {
+      background: #dbe3ee;
+    }
+    .emp-name-two-lines {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      text-align: right;
+      gap: 1px;
+    }
+    .emp-first {
+      display: block;
+      font-weight: 800;
+      color: #0f172a;
+      white-space: nowrap;
+    }
+    .emp-last {
+      display: block;
+      font-weight: 700;
+      font-size: 0.72rem;
+      color: #334155;
+      white-space: nowrap;
     }
     .weekly-table th.name-col {
       background: #1e3a8a;
@@ -1487,7 +1511,11 @@
       orderedEmps.forEach(emp => {
         if (searchTerm && !emp.includes(searchTerm)) return;
         const isFav = (emp === favEmp);
-        html += `<tr class="${isFav ? "is-fav-row" : ""}"><td class="name-col">${isFav ? "★ " : ""}${emp}</td>`;
+        const nameParts = emp.trim().split(/\s+/);
+        const firstName = nameParts[0] || emp;
+        const lastName = nameParts.slice(1).join(" ");
+        const nameHtml = `<div class="emp-name-two-lines"><span class="emp-first">${isFav ? "★ " : ""}${firstName}</span>${lastName ? `<span class="emp-last">${lastName}</span>` : ""}</div>`;
+        html += `<tr class="${isFav ? "is-fav-row" : ""}"><td class="name-col">${nameHtml}</td>`;
         visIdx.forEach((dIdx) => {
           const d = week.days[dIdx];
           const dk = fmtKey(d);
