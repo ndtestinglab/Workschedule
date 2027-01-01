@@ -450,6 +450,112 @@
       border: 1px solid #fdba74;
     }
     .weekly-table td.status-orange .cell-site { color: #9a3412; font-weight: 700; }
+
+    /* אפור: מחלה */
+    .emp-card.status-gray {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+      border-right: 4px solid #475569;
+    }
+    .emp-card.status-gray .emp-name { color: #1e293b; }
+    .emp-card.status-gray .field-box {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+    .emp-card.status-gray .field-label { color: #334155; }
+    .emp-card.status-gray .field-val,
+    .emp-card.status-gray .field-input {
+      color: #1e293b;
+      border-color: #94a3b8;
+      background: #ffffff;
+    }
+    .weekly-table td.status-gray {
+      background: transparent;
+    }
+    .weekly-table td.status-gray .cell-chip {
+      background: #f1f5f9;
+      border: 1px solid #94a3b8;
+    }
+    .weekly-table td.status-gray .cell-site { color: #334155; font-weight: 700; }
+
+    /* צבעי סטטוס נוספים מותאמים אישית */
+    .emp-card.status-blue { background: #dbeafe; border-color: #60a5fa; border-right: 4px solid #2563eb; }
+    .emp-card.status-blue .emp-name { color: #1e3a8a; }
+    .emp-card.status-blue .field-box { background: #eff6ff; border-color: #60a5fa; }
+    .emp-card.status-blue .field-label { color: #1d4ed8; }
+    .emp-card.status-blue .field-val, .emp-card.status-blue .field-input { color: #1e3a8a; border-color: #60a5fa; background: #ffffff; }
+    .weekly-table td.status-blue { background: transparent; }
+    .weekly-table td.status-blue .cell-chip { background: #dbeafe; border: 1px solid #60a5fa; }
+    .weekly-table td.status-blue .cell-site { color: #1d4ed8; font-weight: 700; }
+
+    .emp-card.status-yellow { background: #fef9c3; border-color: #facc15; border-right: 4px solid #ca8a04; }
+    .emp-card.status-yellow .emp-name { color: #713f12; }
+    .emp-card.status-yellow .field-box { background: #fefce8; border-color: #facc15; }
+    .emp-card.status-yellow .field-label { color: #a16207; }
+    .emp-card.status-yellow .field-val, .emp-card.status-yellow .field-input { color: #713f12; border-color: #facc15; background: #ffffff; }
+    .weekly-table td.status-yellow { background: transparent; }
+    .weekly-table td.status-yellow .cell-chip { background: #fef9c3; border: 1px solid #facc15; }
+    .weekly-table td.status-yellow .cell-site { color: #a16207; font-weight: 700; }
+
+    .emp-card.status-red { background: #fee2e2; border-color: #f87171; border-right: 4px solid #dc2626; }
+    .emp-card.status-red .emp-name { color: #7f1d1d; }
+    .emp-card.status-red .field-box { background: #fef2f2; border-color: #f87171; }
+    .emp-card.status-red .field-label { color: #b91c1c; }
+    .emp-card.status-red .field-val, .emp-card.status-red .field-input { color: #7f1d1d; border-color: #f87171; background: #ffffff; }
+    .weekly-table td.status-red { background: transparent; }
+    .weekly-table td.status-red .cell-chip { background: #fee2e2; border: 1px solid #f87171; }
+    .weekly-table td.status-red .cell-site { color: #b91c1c; font-weight: 700; }
+
+    .emp-card.status-teal { background: #ccfbf1; border-color: #2dd4bf; border-right: 4px solid #0d9488; }
+    .emp-card.status-teal .emp-name { color: #134e4a; }
+    .emp-card.status-teal .field-box { background: #f0fdfa; border-color: #2dd4bf; }
+    .emp-card.status-teal .field-label { color: #0f766e; }
+    .emp-card.status-teal .field-val, .emp-card.status-teal .field-input { color: #134e4a; border-color: #2dd4bf; background: #ffffff; }
+    .weekly-table td.status-teal { background: transparent; }
+    .weekly-table td.status-teal .cell-chip { background: #ccfbf1; border: 1px solid #2dd4bf; }
+    .weekly-table td.status-teal .cell-site { color: #0f766e; font-weight: 700; }
+
+    .legend-pill.gray { background: #f1f5f9; color: #334155; border-color: #94a3b8; }
+    .legend-pill.blue { background: #dbeafe; color: #1d4ed8; border-color: #60a5fa; }
+    .legend-pill.yellow { background: #fef9c3; color: #a16207; border-color: #facc15; }
+    .legend-pill.red { background: #fee2e2; color: #b91c1c; border-color: #f87171; }
+    .legend-pill.teal { background: #ccfbf1; color: #0f766e; border-color: #2dd4bf; }
+
+    .status-color-select {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 0 8px;
+      height: 40px;
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+    .custom-statuses-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .custom-status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+    .custom-status-del {
+      background: none;
+      border: none;
+      color: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0 2px;
+      line-height: 1;
+    }
     .emp-mgr-box {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -958,6 +1064,23 @@
         <input id="newEmpInput" class="search-input" type="text" placeholder="הוסף שם עובד חדש..." />
         <button id="addEmpBtn" class="emp-mgr-btn" type="button">+ הוסף עובד</button>
       </div>
+      <div style="font-size:0.82rem;font-weight:700;color:var(--primary);margin-top:12px;">הוספת סטטוס חדש</div>
+      <div class="emp-mgr-row">
+        <input id="newStatusInput" class="search-input" type="text" placeholder="שם סטטוס (למשל: הדרכה)..." />
+        <select id="newStatusColor" class="status-color-select" title="בחר צבע">
+          <option value="status-gray">אפור</option>
+          <option value="status-pink">ורוד</option>
+          <option value="status-green">ירוק</option>
+          <option value="status-purple">סגול</option>
+          <option value="status-orange">כתום</option>
+          <option value="status-blue">כחול</option>
+          <option value="status-yellow">צהוב</option>
+          <option value="status-red">אדום</option>
+          <option value="status-teal">טורקיז</option>
+        </select>
+        <button id="addStatusBtn" class="emp-mgr-btn" type="button">+ הוסף</button>
+      </div>
+      <div id="customStatusesList" class="custom-statuses-list"></div>
     </section>
 
     <section id="dailyView" class="cards-list"></section>
@@ -994,6 +1117,7 @@
     <option value="השתלמות"></option>
     <option value="מילואים"></option>
     <option value="חופש לילה"></option>
+    <option value="מחלה"></option>
   </datalist>
 
   <datalist id="activitiesList">
@@ -1066,7 +1190,78 @@
     };
 
     const EMP_STORAGE_KEY = "material_lab_employees_2027_v1";
+    const STATUS_STORAGE_KEY = "material_lab_statuses_2027_v1";
     const FAV_STORAGE_KEY = "material_lab_fav_emp_v1";
+    const STATUS_COLOR_META = {
+      "status-pink": { label: "ורוד", pill: "pink" },
+      "status-green": { label: "ירוק", pill: "green" },
+      "status-purple": { label: "סגול", pill: "purple" },
+      "status-orange": { label: "כתום", pill: "orange" },
+      "status-gray": { label: "אפור", pill: "gray" },
+      "status-blue": { label: "כחול", pill: "blue" },
+      "status-yellow": { label: "צהוב", pill: "yellow" },
+      "status-red": { label: "אדום", pill: "red" },
+      "status-teal": { label: "טורקיז", pill: "teal" }
+    };
+
+    function loadCustomStatuses() {
+      try {
+        const raw = localStorage.getItem(STATUS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    function saveCustomStatusesLocal() {
+      try {
+        localStorage.setItem(STATUS_STORAGE_KEY, JSON.stringify(customStatuses));
+      } catch (e) {}
+    }
+
+    function syncSitesDatalist() {
+      const dl = document.getElementById("sitesList");
+      if (!dl) return;
+      dl.querySelectorAll("option[data-custom='1']").forEach(o => o.remove());
+      customStatuses.forEach(st => {
+        const opt = document.createElement("option");
+        opt.value = st.name;
+        opt.setAttribute("data-custom", "1");
+        dl.appendChild(opt);
+      });
+    }
+
+    function renderCustomStatusesList() {
+      const box = document.getElementById("customStatusesList");
+      if (!box) return;
+      box.innerHTML = "";
+      customStatuses.forEach((st, idx) => {
+        const meta = STATUS_COLOR_META[st.color] || STATUS_COLOR_META["status-gray"];
+        const chip = document.createElement("span");
+        chip.className = `custom-status-chip legend-pill ${meta.pill}`;
+        const label = document.createElement("span");
+        label.textContent = st.name;
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "custom-status-del";
+        del.title = "הסר סטטוס";
+        del.textContent = "×";
+        del.addEventListener("click", () => {
+          if (!isEditorUser) return;
+          customStatuses.splice(idx, 1);
+          saveCustomStatusesLocal();
+          syncSitesDatalist();
+          scheduleSave();
+          render();
+          showToast(`הסטטוס "${st.name}" הוסר`);
+        });
+        chip.appendChild(label);
+        chip.appendChild(del);
+        box.appendChild(chip);
+      });
+    }
     let favEmp = "";
     try { favEmp = localStorage.getItem(FAV_STORAGE_KEY) || ""; } catch (e) {}
     let undoSnapshot = null;
@@ -1091,6 +1286,7 @@
 
     // State
     let EMPLOYEES = loadEmployees();
+    let customStatuses = loadCustomStatuses();
     let allData = loadLocalData();
     let weeks = buildWeeks2027();
     let currentWeekIdx = 0;
@@ -1229,6 +1425,11 @@
             EMPLOYEES = data.employees;
             saveEmployeesLocal();
           }
+          if (Array.isArray(data.customStatuses)) {
+            customStatuses = data.customStatuses;
+            saveCustomStatusesLocal();
+            syncSitesDatalist();
+          }
           saveLocalData();
 
           // אם המשתמש כרגע מקליד באחת התיבות — לא לצייר מחדש את המסך (מונע סגירת מקלדת)
@@ -1298,7 +1499,7 @@
       dot.className = "sync-dot saving";
       text.textContent = "שומר לענן...";
       db.collection("work_schedule").doc("year_2027").set(
-        { days: allData, employees: EMPLOYEES, updatedAt: firebase.firestore.FieldValue.serverTimestamp() },
+        { days: allData, employees: EMPLOYEES, customStatuses: customStatuses, updatedAt: firebase.firestore.FieldValue.serverTimestamp() },
         { merge: true }
       ).then(() => {
         dot.className = "sync-dot online";
@@ -1397,6 +1598,12 @@
       if (s.includes("חופש") || s.includes("נופש on") || s.includes("השתלמות")) return "status-pink";
       if (s.includes("לימודים")) return "status-green";
       if (s.includes("מילואים")) return "status-purple";
+      if (s.includes("מחלה")) return "status-gray";
+      for (const st of customStatuses) {
+        if (st && st.name && s.includes(st.name.trim().toLowerCase())) {
+          return st.color || "status-gray";
+        }
+      }
       return "";
     }
 
@@ -1704,6 +1911,11 @@
           <span class="legend-pill green">לימודים</span>
           <span class="legend-pill purple">מילואים</span>
           <span class="legend-pill orange">חופש לילה</span>
+          <span class="legend-pill gray">מחלה</span>
+          ${customStatuses.map(st => {
+            const meta = STATUS_COLOR_META[st.color] || STATUS_COLOR_META["status-gray"];
+            return `<span class="legend-pill ${meta.pill}">${st.name}</span>`;
+          }).join("")}
         </div>
       </div>`;
 
@@ -1787,6 +1999,7 @@
       const mgrEl = document.getElementById("empManager");
       if (mgrEl) {
         mgrEl.classList.toggle("hidden", !(isEditMode && isEditorUser && !isWeeklyView));
+        renderCustomStatusesList();
       }
       const controlsEl = document.querySelector(".controls-row");
       const bottomBarEl = document.querySelector(".bottom-bar");
@@ -2056,7 +2269,27 @@
       });
     });
 
+    document.getElementById("addStatusBtn").addEventListener("click", () => {
+      if (!isEditorUser) return;
+      const inp = document.getElementById("newStatusInput");
+      const colSel = document.getElementById("newStatusColor");
+      const name = inp.value.trim();
+      if (!name) return;
+      if (customStatuses.some(st => st.name === name)) {
+        showToast("הסטטוס כבר קיים");
+        return;
+      }
+      customStatuses.push({ name, color: colSel.value || "status-gray" });
+      saveCustomStatusesLocal();
+      syncSitesDatalist();
+      scheduleSave();
+      inp.value = "";
+      render();
+      showToast(`הסטטוס "${name}" נוסף`);
+    });
+
     // Init
+    syncSitesDatalist();
     renderWeekSelect();
     jumpToToday();
     initFirebase();
