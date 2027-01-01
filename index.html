@@ -451,32 +451,32 @@
     }
     .weekly-table td.status-orange .cell-site { color: #9a3412; font-weight: 700; }
 
-    /* אפור: מחלה */
+    /* אפור: מחלה (אפור כהה ברור עם טקסט בהיר קריא) */
     .emp-card.status-gray {
-      background: #f1f5f9;
-      border-color: #94a3b8;
-      border-right: 4px solid #475569;
+      background: #e2e8f0;
+      border-color: #64748b;
+      border-right: 4px solid #334155;
     }
-    .emp-card.status-gray .emp-name { color: #1e293b; }
+    .emp-card.status-gray .emp-name { color: #0f172a; }
     .emp-card.status-gray .field-box {
-      background: #f8fafc;
-      border-color: #94a3b8;
+      background: #cbd5e1;
+      border-color: #64748b;
     }
-    .emp-card.status-gray .field-label { color: #334155; }
+    .emp-card.status-gray .field-label { color: #1e293b; }
     .emp-card.status-gray .field-val,
     .emp-card.status-gray .field-input {
-      color: #1e293b;
-      border-color: #94a3b8;
+      color: #0f172a;
+      border-color: #64748b;
       background: #ffffff;
     }
     .weekly-table td.status-gray {
       background: transparent;
     }
     .weekly-table td.status-gray .cell-chip {
-      background: #f1f5f9;
-      border: 1px solid #94a3b8;
+      background: #64748b;
+      border: 1px solid #475569;
     }
-    .weekly-table td.status-gray .cell-site { color: #334155; font-weight: 700; }
+    .weekly-table td.status-gray .cell-site { color: #ffffff; font-weight: 700; }
 
     /* צבעי סטטוס נוספים מותאמים אישית */
     .emp-card.status-blue { background: #dbeafe; border-color: #60a5fa; border-right: 4px solid #2563eb; }
@@ -515,7 +515,7 @@
     .weekly-table td.status-teal .cell-chip { background: #ccfbf1; border: 1px solid #2dd4bf; }
     .weekly-table td.status-teal .cell-site { color: #0f766e; font-weight: 700; }
 
-    .legend-pill.gray { background: #f1f5f9; color: #334155; border-color: #94a3b8; }
+    .legend-pill.gray { background: #64748b; color: #ffffff; border-color: #475569; }
     .legend-pill.blue { background: #dbeafe; color: #1d4ed8; border-color: #60a5fa; }
     .legend-pill.yellow { background: #fef9c3; color: #a16207; border-color: #facc15; }
     .legend-pill.red { background: #fee2e2; color: #b91c1c; border-color: #f87171; }
@@ -733,7 +733,7 @@
       z-index: 5;
       border-left: 2px solid rgba(255,255,255,0.25);
     }
-    .weekly-table tr:nth-child(even) td:not(.status-pink):not(.status-green):not(.status-purple):not(.status-orange):not(.name-col) {
+    .weekly-table tr:nth-child(even) td:not(.status-pink):not(.status-green):not(.status-purple):not(.status-orange):not(.status-gray):not(.status-blue):not(.status-yellow):not(.status-red):not(.status-teal):not(.name-col) {
       background: #f8fafc;
     }
     .weekly-table tr.is-fav-row td.name-col {
@@ -754,7 +754,7 @@
       border-radius: 8px;
       line-height: 1.25;
     }
-    .weekly-table td:not(.status-pink):not(.status-green):not(.status-purple):not(.status-orange) .cell-chip {
+    .weekly-table td:not(.status-pink):not(.status-green):not(.status-purple):not(.status-orange):not(.status-gray):not(.status-blue):not(.status-yellow):not(.status-red):not(.status-teal) .cell-chip {
       background: #eff6ff;
       border: 1px solid #bfdbfe;
     }
@@ -1594,16 +1594,21 @@
     function getStatusClass(siteText) {
       const s = (siteText || "").trim().toLowerCase();
       if (!s) return "";
+      // בדיקת סטטוסים מותאמים אישית לפני הסטטוסים המובנים (ממוינים מהארוך לקצר למניעת דריסה)
+      const sortedCustom = customStatuses
+        .filter(st => st && st.name && st.name.trim())
+        .slice()
+        .sort((a, b) => b.name.trim().length - a.name.trim().length);
+      for (const st of sortedCustom) {
+        if (s.includes(st.name.trim().toLowerCase())) {
+          return st.color || "status-gray";
+        }
+      }
       if (s.includes("חופש לילה")) return "status-orange";
       if (s.includes("חופש") || s.includes("נופש on") || s.includes("השתלמות")) return "status-pink";
       if (s.includes("לימודים")) return "status-green";
       if (s.includes("מילואים")) return "status-purple";
       if (s.includes("מחלה")) return "status-gray";
-      for (const st of customStatuses) {
-        if (st && st.name && s.includes(st.name.trim().toLowerCase())) {
-          return st.color || "status-gray";
-        }
-      }
       return "";
     }
 
