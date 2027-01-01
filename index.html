@@ -842,6 +842,7 @@
       to { opacity: 1; }
     }
     .hidden { display: none !important; }
+    body.view-only-mode { padding-bottom: 16px; }
   
     /* Desktop & Wide Screens (Full Width) */
     @media (min-width: 900px) {
@@ -1765,6 +1766,12 @@
       if (mgrEl) {
         mgrEl.classList.toggle("hidden", !(isEditMode && isEditorUser && !isWeeklyView));
       }
+      const controlsEl = document.querySelector(".controls-row");
+      const bottomBarEl = document.querySelector(".bottom-bar");
+      if (controlsEl) controlsEl.classList.toggle("hidden", !isEditorUser);
+      if (bottomBarEl) bottomBarEl.classList.toggle("hidden", !isEditorUser);
+      document.body.classList.toggle("view-only-mode", !isEditorUser);
+
       if (isWeeklyView) {
         dailyEl.classList.add("hidden");
         weeklyEl.classList.remove("hidden");
