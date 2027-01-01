@@ -640,6 +640,12 @@
       display: block;
       font-size: 0.77rem;
     }
+    .cell-pair-sep {
+      display: block;
+      height: 1px;
+      background: rgba(30, 58, 138, 0.16);
+      margin: 4px 0;
+    }
     .cell-act {
       font-size: 0.69rem;
       color: #475569;
@@ -1293,7 +1299,7 @@
 
     function getEntry(dateKey, emp) {
       const e = (allData[dateKey] && allData[dateKey][emp]) ? allData[dateKey][emp] : {};
-      return { site: e.site || "", site2: e.site2 || "", activity: e.activity || "" };
+      return { site: e.site || "", site2: e.site2 || "", activity: e.activity || "", activity2: e.activity2 || "" };
     }
 
     function formatSites(entry) {
@@ -1305,7 +1311,7 @@
 
     function setEntry(dateKey, emp, field, value) {
       if (!allData[dateKey]) allData[dateKey] = {};
-      if (!allData[dateKey][emp]) allData[dateKey][emp] = { site: "", site2: "", activity: "" };
+      if (!allData[dateKey][emp]) allData[dateKey][emp] = { site: "", site2: "", activity: "", activity2: "" };
       allData[dateKey][emp][field] = value;
       scheduleSave();
     }
@@ -1327,7 +1333,7 @@
       const dayObj = allData[key] || {};
       return EMPLOYEES.some(e => {
         const x = dayObj[e];
-        return x && ((x.site && x.site.trim()) || (x.site2 && x.site2.trim()) || (x.activity && x.activity.trim()));
+        return x && ((x.site && x.site.trim()) || (x.site2 && x.site2.trim()) || (x.activity && x.activity.trim()) || (x.activity2 && x.activity2.trim()));
       });
     }
 
@@ -1384,7 +1390,7 @@
       let assignedTotal = 0;
       EMPLOYEES.forEach(emp => {
         const e = getEntry(key, emp);
-        if ((e.site && e.site.trim()) || (e.site2 && e.site2.trim()) || (e.activity && e.activity.trim())) assignedTotal++;
+        if ((e.site && e.site.trim()) || (e.site2 && e.site2.trim()) || (e.activity && e.activity.trim()) || (e.activity2 && e.activity2.trim())) assignedTotal++;
       });
       document.getElementById("assignedCount").textContent = `${assignedTotal} משובצים • ${DAY_FULL[selectedDayIdx]} ${fmtShort(dateObj)}`;
 
@@ -1398,8 +1404,8 @@
           const eb = getEntry(key, b);
           const sa = getStatusClass(ea.site);
           const sb = getStatusClass(eb.site);
-          const aa = Boolean((ea.site && ea.site.trim()) || (ea.site2 && ea.site2.trim()) || (ea.activity && ea.activity.trim()));
-          const ab = Boolean((eb.site && eb.site.trim()) || (eb.site2 && eb.site2.trim()) || (eb.activity && eb.activity.trim()));
+          const aa = Boolean((ea.site && ea.site.trim()) || (ea.site2 && ea.site2.trim()) || (ea.activity && ea.activity.trim()) || (ea.activity2 && ea.activity2.trim()));
+          const ab = Boolean((eb.site && eb.site.trim()) || (eb.site2 && eb.site2.trim()) || (eb.activity && eb.activity.trim()) || (eb.activity2 && eb.activity2.trim()));
           const ra = aa ? (sa ? 1 : 0) : 2;
           const rb = ab ? (sb ? 1 : 0) : 2;
           return ra - rb;
@@ -1409,7 +1415,7 @@
       orderedEmps.forEach(emp => {
         if (searchTerm && !emp.includes(searchTerm)) return;
         const entry = getEntry(key, emp);
-        const isAssigned = Boolean((entry.site && entry.site.trim()) || (entry.site2 && entry.site2.trim()) || (entry.activity && entry.activity.trim()));
+        const isAssigned = Boolean((entry.site && entry.site.trim()) || (entry.site2 && entry.site2.trim()) || (entry.activity && entry.activity.trim()) || (entry.activity2 && entry.activity2.trim()));
         if (filterAssignedOnly && !isAssigned && !isEditMode) return;
 
         const statusCls = getStatusClass(entry.site);
@@ -1456,7 +1462,7 @@
               const dk = fmtKey(weekDays[i]);
               prevBackup[dk] = JSON.parse(JSON.stringify(getEntry(dk, emp)));
               if (!allData[dk]) allData[dk] = {};
-              allData[dk][emp] = { site: cur.site || "", site2: cur.site2 || "", activity: cur.activity || "" };
+              allData[dk][emp] = { site: cur.site || "", site2: cur.site2 || "", activity: cur.activity || "", activity2: cur.activity2 || "" };
             }
             scheduleSave();
             render();
@@ -1502,11 +1508,13 @@
             setEntry(key, emp, "site", "");
             setEntry(key, emp, "site2", "");
             setEntry(key, emp, "activity", "");
+            setEntry(key, emp, "activity2", "");
             render();
             showToast(`השיבוץ של ${emp} נמחק`, () => {
               setEntry(key, emp, "site", backup.site || "");
               setEntry(key, emp, "site2", backup.site2 || "");
               setEntry(key, emp, "activity", backup.activity || "");
+              setEntry(key, emp, "activity2", backup.activity2 || "");
               render();
             });
           });
@@ -1534,6 +1542,8 @@
         actBox.innerHTML = `<span class="field-label">פעילות</span>`;
 
         if (isEditMode && isEditorUser) {
+          const hasSecond = Boolean((entry.site2 || "").trim() || (entry.activity2 || "").trim());
+
           const inp = document.createElement("input");
           inp.type = "text";
           inp.setAttribute("list", "sitesList");
@@ -1542,7 +1552,7 @@
           inp.value = entry.site || "";
 
           const site2Wrap = document.createElement("div");
-          site2Wrap.className = `site2-wrap${entry.site2 ? "" : " hidden"}`;
+          site2Wrap.className = `site2-wrap${hasSecond ? "" : " hidden"}`;
           const inp2 = document.createElement("input");
           inp2.type = "text";
           inp2.setAttribute("list", "sitesList");
@@ -1552,8 +1562,22 @@
           inp2.addEventListener("input", () => {
             setEntry(key, emp, "site2", inp2.value);
             const curE = getEntry(key, emp);
-            card.className = `emp-card${(curE.site.trim() || curE.site2.trim() || curE.activity.trim()) ? " assigned" : ""}${getStatusClass(curE.site) ? " " + getStatusClass(curE.site) : ""}`;
+            card.className = `emp-card${(curE.site.trim() || curE.site2.trim() || curE.activity.trim() || curE.activity2.trim()) ? " assigned" : ""}${getStatusClass(curE.site) ? " " + getStatusClass(curE.site) : ""}`;
           });
+
+          const act2Wrap = document.createElement("div");
+          act2Wrap.className = `site2-wrap${hasSecond ? "" : " hidden"}`;
+          const actInp2 = document.createElement("input");
+          actInp2.type = "text";
+          actInp2.setAttribute("list", "activitiesList");
+          actInp2.className = "field-input";
+          actInp2.placeholder = "פעילות 2 (אופציונלי)...";
+          actInp2.value = entry.activity2 || "";
+          actInp2.addEventListener("input", () => {
+            setEntry(key, emp, "activity2", actInp2.value);
+          });
+          act2Wrap.appendChild(actInp2);
+
           const rmSite2Btn = document.createElement("button");
           rmSite2Btn.type = "button";
           rmSite2Btn.className = "btn-rm-site2";
@@ -1561,8 +1585,11 @@
           rmSite2Btn.textContent = "×";
           rmSite2Btn.addEventListener("click", () => {
             inp2.value = "";
+            actInp2.value = "";
             setEntry(key, emp, "site2", "");
+            setEntry(key, emp, "activity2", "");
             site2Wrap.classList.add("hidden");
+            act2Wrap.classList.add("hidden");
             addSite2Btn.classList.remove("hidden");
           });
           site2Wrap.appendChild(inp2);
@@ -1570,10 +1597,11 @@
 
           const addSite2Btn = document.createElement("button");
           addSite2Btn.type = "button";
-          addSite2Btn.className = `btn-add-site2${(entry.site2 || statusCls) ? " hidden" : ""}`;
+          addSite2Btn.className = `btn-add-site2${(hasSecond || statusCls) ? " hidden" : ""}`;
           addSite2Btn.textContent = "+ אתר 2";
           addSite2Btn.addEventListener("click", () => {
             site2Wrap.classList.remove("hidden");
+            act2Wrap.classList.remove("hidden");
             addSite2Btn.classList.add("hidden");
             inp2.focus();
           });
@@ -1582,14 +1610,15 @@
           inp.addEventListener("input", () => {
             setEntry(key, emp, "site", inp.value);
             const newStatus = getStatusClass(inp.value);
-            card.className = `emp-card${(inp.value.trim() || (inp2.value || "").trim() || (entry.activity || "").trim()) ? " assigned" : ""}${newStatus ? " " + newStatus : ""}`;
+            card.className = `emp-card${(inp.value.trim() || (inp2.value || "").trim() || (entry.activity || "").trim() || (actInp2.value || "").trim()) ? " assigned" : ""}${newStatus ? " " + newStatus : ""}`;
             grid.className = `fields-grid${newStatus ? " merged" : ""}`;
             siteLabel.textContent = newStatus ? "אתר / סטטוס" : "אתר";
             actBox.classList.toggle("hidden", Boolean(newStatus));
             if (newStatus) {
               addSite2Btn.classList.add("hidden");
               site2Wrap.classList.add("hidden");
-            } else if (!inp2.value.trim()) {
+              act2Wrap.classList.add("hidden");
+            } else if (!inp2.value.trim() && !actInp2.value.trim()) {
               addSite2Btn.classList.remove("hidden");
             }
           });
@@ -1604,18 +1633,36 @@
           actInp.value = entry.activity || "";
           actInp.addEventListener("input", () => setEntry(key, emp, "activity", actInp.value));
           actBox.appendChild(actInp);
+          actBox.appendChild(act2Wrap);
           if (statusCls) actBox.classList.add("hidden");
         } else {
-          const combinedSites = formatSites(entry);
-          const val = document.createElement("div");
-          val.className = `field-val${combinedSites ? "" : " empty"}`;
-          val.textContent = combinedSites || "—";
-          siteBox.appendChild(val);
+          const s1 = (entry.site || "").trim();
+          const s2 = (entry.site2 || "").trim();
+          const a1 = (entry.activity || "").trim();
+          const a2 = (entry.activity2 || "").trim();
 
-          const actVal = document.createElement("div");
-          actVal.className = `field-val${entry.activity ? "" : " empty"}`;
-          actVal.textContent = entry.activity || "—";
-          actBox.appendChild(actVal);
+          if (!statusCls && a2) {
+            const sVal = document.createElement("div");
+            sVal.className = "field-val";
+            sVal.innerHTML = `${s1 || "—"}<span class="cell-pair-sep"></span>${s2 || "—"}`;
+            siteBox.appendChild(sVal);
+
+            const aVal = document.createElement("div");
+            aVal.className = "field-val";
+            aVal.innerHTML = `${a1 || "—"}<span class="cell-pair-sep"></span>${a2}`;
+            actBox.appendChild(aVal);
+          } else {
+            const combinedSites = formatSites(entry);
+            const val = document.createElement("div");
+            val.className = `field-val${combinedSites ? "" : " empty"}`;
+            val.textContent = combinedSites || "—";
+            siteBox.appendChild(val);
+
+            const actVal = document.createElement("div");
+            actVal.className = `field-val${a1 ? "" : " empty"}`;
+            actVal.textContent = a1 || "—";
+            actBox.appendChild(actVal);
+          }
           if (statusCls) actBox.classList.add("hidden");
         }
 
@@ -1671,12 +1718,25 @@
           const isToday = (dk === todayKey);
           const e = getEntry(dk, emp);
           const stCls = getStatusClass(e.site);
+          const s1 = (e.site || "").trim();
+          const s2 = (e.site2 || "").trim();
+          const a1 = (e.activity || "").trim();
+          const a2 = (e.activity2 || "").trim();
           const combinedSites = formatSites(e);
-          const hasAny = Boolean(combinedSites || (e.activity && e.activity.trim()));
+          const hasAny = Boolean(combinedSites || a1 || a2);
           const tdCls = `clickable-cell${stCls ? " " + stCls : ""}${isToday ? " is-today-col" : ""}${!hasAny ? " empty-cell" : ""}`;
-          const s = combinedSites ? `<span class="cell-site">${combinedSites}</span>` : "";
-          const a = (!stCls && e.activity) ? `<span class="cell-act">${e.activity}</span>` : "";
-          const inner = hasAny ? `<div class="cell-chip">${s}${a}</div>` : "·";
+          let inner = "·";
+          if (hasAny) {
+            if (!stCls && a2) {
+              const pair1 = `${s1 ? `<span class="cell-site">${s1}</span>` : ""}${a1 ? `<span class="cell-act">${a1}</span>` : ""}`;
+              const pair2 = `${s2 ? `<span class="cell-site">${s2}</span>` : ""}${a2 ? `<span class="cell-act">${a2}</span>` : ""}`;
+              inner = `<div class="cell-chip">${pair1}${pair1 && pair2 ? `<span class="cell-pair-sep"></span>` : ""}${pair2}</div>`;
+            } else {
+              const s = combinedSites ? `<span class="cell-site">${combinedSites}</span>` : "";
+              const a = (!stCls && a1) ? `<span class="cell-act">${a1}</span>` : "";
+              inner = `<div class="cell-chip">${s}${a}</div>`;
+            }
+          }
           html += `<td class="${tdCls}" data-day="${dIdx}">${inner}</td>`;
         });
         html += `</tr>`;
@@ -1797,12 +1857,22 @@
       let count = 0;
       EMPLOYEES.forEach(emp => {
         const e = getEntry(key, emp);
+        const s1 = (e.site || "").trim();
+        const s2 = (e.site2 || "").trim();
+        const a1 = (e.activity || "").trim();
+        const a2 = (e.activity2 || "").trim();
         const combinedSites = formatSites(e);
-        if (combinedSites || (e.activity && e.activity.trim())) {
-          const parts = [];
-          if (combinedSites) parts.push(`אתר: ${combinedSites}`);
-          if (e.activity) parts.push(`פעילות: ${e.activity}`);
-          out += `• ${emp} — ${parts.join(" | ")}\n`;
+        if (combinedSites || a1 || a2) {
+          if (a2) {
+            const p1 = [s1 && `אתר: ${s1}`, a1 && `פעילות: ${a1}`].filter(Boolean).join(" | ");
+            const p2 = [s2 && `אתר 2: ${s2}`, `פעילות 2: ${a2}`].filter(Boolean).join(" | ");
+            out += `• ${emp} — ${[p1, p2].filter(Boolean).join(" ; ")}\n`;
+          } else {
+            const parts = [];
+            if (combinedSites) parts.push(`אתר: ${combinedSites}`);
+            if (a1) parts.push(`פעילות: ${a1}`);
+            out += `• ${emp} — ${parts.join(" | ")}\n`;
+          }
           count++;
         }
       });
@@ -1817,12 +1887,22 @@
         const lines = [];
         EMPLOYEES.forEach(emp => {
           const e = getEntry(key, emp);
+          const s1 = (e.site || "").trim();
+          const s2 = (e.site2 || "").trim();
+          const a1 = (e.activity || "").trim();
+          const a2 = (e.activity2 || "").trim();
           const combinedSites = formatSites(e);
-          if (combinedSites || (e.activity && e.activity.trim())) {
-            const parts = [];
-            if (combinedSites) parts.push(combinedSites);
-            if (e.activity) parts.push(e.activity);
-            lines.push(`• ${emp}: ${parts.join(" | ")}`);
+          if (combinedSites || a1 || a2) {
+            if (a2) {
+              const p1 = [s1, a1].filter(Boolean).join(" | ");
+              const p2 = [s2, a2].filter(Boolean).join(" | ");
+              lines.push(`• ${emp}: ${[p1, p2].filter(Boolean).join(" ; ")}`);
+            } else {
+              const parts = [];
+              if (combinedSites) parts.push(combinedSites);
+              if (a1) parts.push(a1);
+              lines.push(`• ${emp}: ${parts.join(" | ")}`);
+            }
           }
         });
         if (lines.length) {
