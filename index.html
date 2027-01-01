@@ -755,6 +755,46 @@
       color: #dc2626;
       border-color: #fecaca;
     }
+    .btn-add-site2 {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px dashed #93c5fd;
+      border-radius: 7px;
+      padding: 2px 7px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-add-site2:active {
+      background: #dbeafe;
+    }
+    .site-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 3px;
+    }
+    .site-label-row .field-label {
+      margin-bottom: 0;
+    }
+    .site2-wrap {
+      margin-top: 6px;
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+    .btn-rm-site2 {
+      background: #fee2e2;
+      color: #dc2626;
+      border: none;
+      width: 26px;
+      height: 30px;
+      border-radius: 7px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
     .btn-apply-week {
       background: #e0f2fe;
       color: #0369a1;
@@ -1252,12 +1292,20 @@
     }
 
     function getEntry(dateKey, emp) {
-      return (allData[dateKey] && allData[dateKey][emp]) ? allData[dateKey][emp] : { site: "", activity: "" };
+      const e = (allData[dateKey] && allData[dateKey][emp]) ? allData[dateKey][emp] : {};
+      return { site: e.site || "", site2: e.site2 || "", activity: e.activity || "" };
+    }
+
+    function formatSites(entry) {
+      const s1 = (entry.site || "").trim();
+      const s2 = (entry.site2 || "").trim();
+      if (s1 && s2) return `${s1} / ${s2}`;
+      return s1 || s2 || "";
     }
 
     function setEntry(dateKey, emp, field, value) {
       if (!allData[dateKey]) allData[dateKey] = {};
-      if (!allData[dateKey][emp]) allData[dateKey][emp] = { site: "", activity: "" };
+      if (!allData[dateKey][emp]) allData[dateKey][emp] = { site: "", site2: "", activity: "" };
       allData[dateKey][emp][field] = value;
       scheduleSave();
     }
@@ -1279,7 +1327,7 @@
       const dayObj = allData[key] || {};
       return EMPLOYEES.some(e => {
         const x = dayObj[e];
-        return x && ((x.site && x.site.trim()) || (x.activity && x.activity.trim()));
+        return x && ((x.site && x.site.trim()) || (x.site2 && x.site2.trim()) || (x.activity && x.activity.trim()));
       });
     }
 
@@ -1336,7 +1384,7 @@
       let assignedTotal = 0;
       EMPLOYEES.forEach(emp => {
         const e = getEntry(key, emp);
-        if ((e.site && e.site.trim()) || (e.activity && e.activity.trim())) assignedTotal++;
+        if ((e.site && e.site.trim()) || (e.site2 && e.site2.trim()) || (e.activity && e.activity.trim())) assignedTotal++;
       });
       document.getElementById("assignedCount").textContent = `${assignedTotal} משובצים • ${DAY_FULL[selectedDayIdx]} ${fmtShort(dateObj)}`;
 
@@ -1350,8 +1398,8 @@
           const eb = getEntry(key, b);
           const sa = getStatusClass(ea.site);
           const sb = getStatusClass(eb.site);
-          const aa = Boolean((ea.site && ea.site.trim()) || (ea.activity && ea.activity.trim()));
-          const ab = Boolean((eb.site && eb.site.trim()) || (eb.activity && eb.activity.trim()));
+          const aa = Boolean((ea.site && ea.site.trim()) || (ea.site2 && ea.site2.trim()) || (ea.activity && ea.activity.trim()));
+          const ab = Boolean((eb.site && eb.site.trim()) || (eb.site2 && eb.site2.trim()) || (eb.activity && eb.activity.trim()));
           const ra = aa ? (sa ? 1 : 0) : 2;
           const rb = ab ? (sb ? 1 : 0) : 2;
           return ra - rb;
@@ -1361,7 +1409,7 @@
       orderedEmps.forEach(emp => {
         if (searchTerm && !emp.includes(searchTerm)) return;
         const entry = getEntry(key, emp);
-        const isAssigned = Boolean((entry.site && entry.site.trim()) || (entry.activity && entry.activity.trim()));
+        const isAssigned = Boolean((entry.site && entry.site.trim()) || (entry.site2 && entry.site2.trim()) || (entry.activity && entry.activity.trim()));
         if (filterAssignedOnly && !isAssigned && !isEditMode) return;
 
         const statusCls = getStatusClass(entry.site);
@@ -1408,7 +1456,7 @@
               const dk = fmtKey(weekDays[i]);
               prevBackup[dk] = JSON.parse(JSON.stringify(getEntry(dk, emp)));
               if (!allData[dk]) allData[dk] = {};
-              allData[dk][emp] = { site: cur.site || "", activity: cur.activity || "" };
+              allData[dk][emp] = { site: cur.site || "", site2: cur.site2 || "", activity: cur.activity || "" };
             }
             scheduleSave();
             render();
@@ -1452,10 +1500,12 @@
           clr.addEventListener("click", () => {
             const backup = JSON.parse(JSON.stringify(getEntry(key, emp)));
             setEntry(key, emp, "site", "");
+            setEntry(key, emp, "site2", "");
             setEntry(key, emp, "activity", "");
             render();
             showToast(`השיבוץ של ${emp} נמחק`, () => {
               setEntry(key, emp, "site", backup.site || "");
+              setEntry(key, emp, "site2", backup.site2 || "");
               setEntry(key, emp, "activity", backup.activity || "");
               render();
             });
@@ -1471,10 +1521,13 @@
         // אתר (או שדה ממוזג עבור חופש / נופש On / השתלמות / לימודים / מילואים / חופש לילה)
         const siteBox = document.createElement("div");
         siteBox.className = "field-box";
+        const siteLabelRow = document.createElement("div");
+        siteLabelRow.className = "site-label-row";
         const siteLabel = document.createElement("span");
         siteLabel.className = "field-label";
         siteLabel.textContent = statusCls ? "אתר / סטטוס" : "אתר";
-        siteBox.appendChild(siteLabel);
+        siteLabelRow.appendChild(siteLabel);
+        siteBox.appendChild(siteLabelRow);
 
         const actBox = document.createElement("div");
         actBox.className = "field-box";
@@ -1487,15 +1540,61 @@
           inp.className = "field-input";
           inp.placeholder = "בחר או הקלד אתר...";
           inp.value = entry.site || "";
+
+          const site2Wrap = document.createElement("div");
+          site2Wrap.className = `site2-wrap${entry.site2 ? "" : " hidden"}`;
+          const inp2 = document.createElement("input");
+          inp2.type = "text";
+          inp2.setAttribute("list", "sitesList");
+          inp2.className = "field-input";
+          inp2.placeholder = "בחר או הקלד אתר 2...";
+          inp2.value = entry.site2 || "";
+          inp2.addEventListener("input", () => {
+            setEntry(key, emp, "site2", inp2.value);
+            const curE = getEntry(key, emp);
+            card.className = `emp-card${(curE.site.trim() || curE.site2.trim() || curE.activity.trim()) ? " assigned" : ""}${getStatusClass(curE.site) ? " " + getStatusClass(curE.site) : ""}`;
+          });
+          const rmSite2Btn = document.createElement("button");
+          rmSite2Btn.type = "button";
+          rmSite2Btn.className = "btn-rm-site2";
+          rmSite2Btn.title = "הסר אתר 2";
+          rmSite2Btn.textContent = "×";
+          rmSite2Btn.addEventListener("click", () => {
+            inp2.value = "";
+            setEntry(key, emp, "site2", "");
+            site2Wrap.classList.add("hidden");
+            addSite2Btn.classList.remove("hidden");
+          });
+          site2Wrap.appendChild(inp2);
+          site2Wrap.appendChild(rmSite2Btn);
+
+          const addSite2Btn = document.createElement("button");
+          addSite2Btn.type = "button";
+          addSite2Btn.className = `btn-add-site2${(entry.site2 || statusCls) ? " hidden" : ""}`;
+          addSite2Btn.textContent = "+ אתר 2";
+          addSite2Btn.addEventListener("click", () => {
+            site2Wrap.classList.remove("hidden");
+            addSite2Btn.classList.add("hidden");
+            inp2.focus();
+          });
+          siteLabelRow.appendChild(addSite2Btn);
+
           inp.addEventListener("input", () => {
             setEntry(key, emp, "site", inp.value);
             const newStatus = getStatusClass(inp.value);
-            card.className = `emp-card${(inp.value.trim() || (entry.activity || "").trim()) ? " assigned" : ""}${newStatus ? " " + newStatus : ""}`;
+            card.className = `emp-card${(inp.value.trim() || (inp2.value || "").trim() || (entry.activity || "").trim()) ? " assigned" : ""}${newStatus ? " " + newStatus : ""}`;
             grid.className = `fields-grid${newStatus ? " merged" : ""}`;
             siteLabel.textContent = newStatus ? "אתר / סטטוס" : "אתר";
             actBox.classList.toggle("hidden", Boolean(newStatus));
+            if (newStatus) {
+              addSite2Btn.classList.add("hidden");
+              site2Wrap.classList.add("hidden");
+            } else if (!inp2.value.trim()) {
+              addSite2Btn.classList.remove("hidden");
+            }
           });
           siteBox.appendChild(inp);
+          siteBox.appendChild(site2Wrap);
 
           const actInp = document.createElement("input");
           actInp.type = "text";
@@ -1507,9 +1606,10 @@
           actBox.appendChild(actInp);
           if (statusCls) actBox.classList.add("hidden");
         } else {
+          const combinedSites = formatSites(entry);
           const val = document.createElement("div");
-          val.className = `field-val${entry.site ? "" : " empty"}`;
-          val.textContent = entry.site || "—";
+          val.className = `field-val${combinedSites ? "" : " empty"}`;
+          val.textContent = combinedSites || "—";
           siteBox.appendChild(val);
 
           const actVal = document.createElement("div");
@@ -1571,9 +1671,10 @@
           const isToday = (dk === todayKey);
           const e = getEntry(dk, emp);
           const stCls = getStatusClass(e.site);
-          const hasAny = Boolean((e.site && e.site.trim()) || (e.activity && e.activity.trim()));
+          const combinedSites = formatSites(e);
+          const hasAny = Boolean(combinedSites || (e.activity && e.activity.trim()));
           const tdCls = `clickable-cell${stCls ? " " + stCls : ""}${isToday ? " is-today-col" : ""}${!hasAny ? " empty-cell" : ""}`;
-          const s = e.site ? `<span class="cell-site">${e.site}</span>` : "";
+          const s = combinedSites ? `<span class="cell-site">${combinedSites}</span>` : "";
           const a = (!stCls && e.activity) ? `<span class="cell-act">${e.activity}</span>` : "";
           const inner = hasAny ? `<div class="cell-chip">${s}${a}</div>` : "·";
           html += `<td class="${tdCls}" data-day="${dIdx}">${inner}</td>`;
@@ -1696,9 +1797,10 @@
       let count = 0;
       EMPLOYEES.forEach(emp => {
         const e = getEntry(key, emp);
-        if ((e.site && e.site.trim()) || (e.activity && e.activity.trim())) {
+        const combinedSites = formatSites(e);
+        if (combinedSites || (e.activity && e.activity.trim())) {
           const parts = [];
-          if (e.site) parts.push(`אתר: ${e.site}`);
+          if (combinedSites) parts.push(`אתר: ${combinedSites}`);
           if (e.activity) parts.push(`פעילות: ${e.activity}`);
           out += `• ${emp} — ${parts.join(" | ")}\n`;
           count++;
@@ -1715,9 +1817,10 @@
         const lines = [];
         EMPLOYEES.forEach(emp => {
           const e = getEntry(key, emp);
-          if ((e.site && e.site.trim()) || (e.activity && e.activity.trim())) {
+          const combinedSites = formatSites(e);
+          if (combinedSites || (e.activity && e.activity.trim())) {
             const parts = [];
-            if (e.site) parts.push(e.site);
+            if (combinedSites) parts.push(combinedSites);
             if (e.activity) parts.push(e.activity);
             lines.push(`• ${emp}: ${parts.join(" | ")}`);
           }
