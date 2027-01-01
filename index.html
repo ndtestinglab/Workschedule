@@ -8,6 +8,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="סידור עבודה" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <style>
     :root {
       --bg: #f1f5f9;
@@ -792,6 +796,51 @@
       to { opacity: 1; }
     }
     .hidden { display: none !important; }
+  
+    /* Desktop & Wide Screens (Full Width) */
+    @media (min-width: 900px) {
+      .container {
+        max-width: 100%;
+        padding: 16px 24px;
+      }
+      .header {
+        padding: 14px 24px 12px;
+      }
+      .days-strip {
+        padding: 10px 24px;
+      }
+      .cards-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 12px;
+      }
+      table.weekly-table {
+        font-size: 0.85rem;
+      }
+      .weekly-table td.name-col,
+      .weekly-table th.name-col {
+        min-width: 110px;
+        max-width: 140px;
+        font-size: 0.84rem;
+        padding: 10px 12px;
+      }
+      .emp-last {
+        font-size: 0.78rem;
+      }
+      .cell-site {
+        font-size: 0.84rem;
+      }
+      .cell-act {
+        font-size: 0.76rem;
+      }
+      .bottom-bar {
+        padding: 10px 24px;
+        justify-content: center;
+      }
+      .b-btn {
+        max-width: 240px;
+      }
+    }
   </style>
 </head>
 <body>
