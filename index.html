@@ -1725,7 +1725,7 @@
           const a2 = (e.activity2 || "").trim();
           const combinedSites = formatSites(e);
           const hasAny = Boolean(combinedSites || a1 || a2);
-          const tdCls = `clickable-cell${stCls ? " " + stCls : ""}${isToday ? " is-today-col" : ""}${!hasAny ? " empty-cell" : ""}`;
+          const tdCls = `${isEditorUser ? "clickable-cell" : ""}${stCls ? " " + stCls : ""}${isToday ? " is-today-col" : ""}${!hasAny ? " empty-cell" : ""}`.trim();
           let inner = "·";
           if (hasAny) {
             if (!stCls && a2) {
@@ -1743,18 +1743,22 @@
         html += `</tr>`;
       });
       html += `</tbody></table>`;
-      html += `<div class="weekly-hint">טיפ: לחיצה על כל משבצת בטבלה תפתח ישירות את היום הזה בתצוגה היומית</div>`;
       wrap.innerHTML = html;
-      wrap.querySelectorAll("td[data-day]").forEach(td => {
-        td.addEventListener("click", () => {
-          selectedDayIdx = parseInt(td.getAttribute("data-day"), 10) || 0;
-          isWeeklyView = false;
-          render();
+      if (isEditorUser) {
+        wrap.querySelectorAll("td[data-day]").forEach(td => {
+          td.addEventListener("click", () => {
+            selectedDayIdx = parseInt(td.getAttribute("data-day"), 10) || 0;
+            isWeeklyView = false;
+            render();
+          });
         });
-      });
+      }
     }
 
     function render() {
+      if (!isEditorUser) {
+        isWeeklyView = true;
+      }
       renderDaysStrip();
       const dailyEl = document.getElementById("dailyView");
       const weeklyEl = document.getElementById("weeklyView");
