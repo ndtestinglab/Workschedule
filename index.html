@@ -367,7 +367,16 @@
       border-color: #f472b6;
       background: #ffffff;
     }
-    .weekly-table td.status-pink { background: #fce7f3; }
+    .weekly-table td.status-pink,
+    .weekly-table td.status-green,
+    .weekly-table td.status-purple,
+    .weekly-table td.status-orange {
+      background: transparent;
+    }
+    .weekly-table td.status-pink .cell-chip {
+      background: #fce7f3;
+      border: 1px solid #f472b6;
+    }
     .weekly-table td.status-pink .cell-site { color: #9d174d; font-weight: 700; }
 
     /* ירוק בהיר: לימודים */
@@ -388,7 +397,10 @@
       border-color: #86efac;
       background: #ffffff;
     }
-    .weekly-table td.status-green { background: #dcfce7; }
+    .weekly-table td.status-green .cell-chip {
+      background: #dcfce7;
+      border: 1px solid #86efac;
+    }
     .weekly-table td.status-green .cell-site { color: #166534; font-weight: 700; }
 
     /* סגול: מילואים */
@@ -409,7 +421,10 @@
       border-color: #d8b4fe;
       background: #ffffff;
     }
-    .weekly-table td.status-purple { background: #f3e8ff; }
+    .weekly-table td.status-purple .cell-chip {
+      background: #f3e8ff;
+      border: 1px solid #c084fc;
+    }
     .weekly-table td.status-purple .cell-site { color: #6b21a8; font-weight: 700; }
 
     /* כתום בהיר: חופש לילה */
@@ -430,7 +445,10 @@
       border-color: #fdba74;
       background: #ffffff;
     }
-    .weekly-table td.status-orange { background: #ffedd5; }
+    .weekly-table td.status-orange .cell-chip {
+      background: #ffedd5;
+      border: 1px solid #fdba74;
+    }
     .weekly-table td.status-orange .cell-site { color: #9a3412; font-weight: 700; }
     .emp-mgr-box {
       background: var(--surface);
