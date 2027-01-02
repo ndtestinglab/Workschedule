@@ -497,14 +497,14 @@
     .weekly-table td.status-yellow .cell-chip { background: #fef9c3; border: 1px solid #facc15; }
     .weekly-table td.status-yellow .cell-site { color: #a16207; font-weight: 700; }
 
-    .emp-card.status-red { background: #fee2e2; border-color: #f87171; border-right: 4px solid #dc2626; }
+    .emp-card.status-red { background: #fecaca; border-color: #ef4444; border-right: 4px solid #b91c1c; }
     .emp-card.status-red .emp-name { color: #7f1d1d; }
-    .emp-card.status-red .field-box { background: #fef2f2; border-color: #f87171; }
-    .emp-card.status-red .field-label { color: #b91c1c; }
-    .emp-card.status-red .field-val, .emp-card.status-red .field-input { color: #7f1d1d; border-color: #f87171; background: #ffffff; }
+    .emp-card.status-red .field-box { background: #fee2e2; border-color: #ef4444; }
+    .emp-card.status-red .field-label { color: #991b1b; }
+    .emp-card.status-red .field-val, .emp-card.status-red .field-input { color: #7f1d1d; border-color: #ef4444; background: #ffffff; }
     .weekly-table td.status-red { background: transparent; }
-    .weekly-table td.status-red .cell-chip { background: #fee2e2; border: 1px solid #f87171; }
-    .weekly-table td.status-red .cell-site { color: #b91c1c; font-weight: 700; }
+    .weekly-table td.status-red .cell-chip { background: #fecaca; border: 1px solid #ef4444; }
+    .weekly-table td.status-red .cell-site { color: #991b1b; font-weight: 700; }
 
     .emp-card.status-teal { background: #ccfbf1; border-color: #2dd4bf; border-right: 4px solid #0d9488; }
     .emp-card.status-teal .emp-name { color: #134e4a; }
@@ -518,7 +518,7 @@
     .legend-pill.gray { background: #64748b; color: #ffffff; border-color: #475569; }
     .legend-pill.blue { background: #dbeafe; color: #1d4ed8; border-color: #60a5fa; }
     .legend-pill.yellow { background: #fef9c3; color: #a16207; border-color: #facc15; }
-    .legend-pill.red { background: #fee2e2; color: #b91c1c; border-color: #f87171; }
+    .legend-pill.red { background: #fecaca; color: #991b1b; border-color: #ef4444; }
     .legend-pill.teal { background: #ccfbf1; color: #0f766e; border-color: #2dd4bf; }
 
     .status-color-select {
@@ -1600,17 +1600,20 @@
         .slice()
         .sort((a, b) => b.name.trim().length - a.name.trim().length);
       for (const st of sortedCustom) {
-        if (s.includes(st.name.trim().toLowerCase())) {
-          const col = st.color || "status-gray";
-          return (col === "status-red") ? "status-pink" : col;
+        const stName = st.name.trim().toLowerCase();
+        if (s.includes(stName)) {
+          if (stName === "הדרכה") return "status-green";
+          if (stName === "מצב ביטחוני") return "status-red";
+          return st.color || "status-gray";
         }
       }
       if (s.includes("חופש לילה")) return "status-orange";
       if (s.includes("חופש") || s.includes("נופש on")) return "status-pink";
-      if (s.includes("לימודים")) return "status-green";
+      if (s.includes("לימודים") || s.includes("הדרכה")) return "status-green";
       if (s.includes("מילואים")) return "status-purple";
       if (s.includes("מחלה")) return "status-gray";
       if (s.includes("עבודה מהבית")) return "status-teal";
+      if (s.includes("מצב ביטחוני")) return "status-red";
       return "";
     }
 
@@ -1913,11 +1916,12 @@
 
       const legendGroups = [
         { pill: "pink", names: ["חופש", "נופש On"] },
-        { pill: "green", names: ["לימודים"] },
+        { pill: "green", names: ["לימודים", "הדרכה"] },
         { pill: "purple", names: ["מילואים"] },
         { pill: "orange", names: ["חופש לילה"] },
         { pill: "gray", names: ["מחלה"] },
-        { pill: "teal", names: ["עבודה מהבית"] }
+        { pill: "teal", names: ["עבודה מהבית"] },
+        { pill: "red", names: ["מצב ביטחוני"] }
       ];
       const builtInNames = new Set(legendGroups.flatMap(g => g.names.map(n => n.trim().toLowerCase())));
       customStatuses.forEach(st => {
@@ -1926,10 +1930,9 @@
         if (!cleanName || builtInNames.has(cleanName.toLowerCase())) return;
         builtInNames.add(cleanName.toLowerCase());
         const meta = STATUS_COLOR_META[st.color] || STATUS_COLOR_META["status-gray"];
-        const effectivePill = (meta.pill === "red") ? "pink" : meta.pill;
-        let grp = legendGroups.find(g => g.pill === effectivePill);
+        let grp = legendGroups.find(g => g.pill === meta.pill);
         if (!grp) {
-          grp = { pill: effectivePill, names: [] };
+          grp = { pill: meta.pill, names: [] };
           legendGroups.push(grp);
         }
         grp.names.push(cleanName);
