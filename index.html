@@ -1601,7 +1601,8 @@
         .sort((a, b) => b.name.trim().length - a.name.trim().length);
       for (const st of sortedCustom) {
         if (s.includes(st.name.trim().toLowerCase())) {
-          return st.color || "status-gray";
+          const col = st.color || "status-gray";
+          return (col === "status-red") ? "status-pink" : col;
         }
       }
       if (s.includes("חופש לילה")) return "status-orange";
@@ -1910,19 +1911,34 @@
       const week = weeks[currentWeekIdx];
       const todayKey = fmtKey(new Date());
 
+      const legendGroups = [
+        { pill: "pink", names: ["חופש", "נופש On"] },
+        { pill: "green", names: ["לימודים"] },
+        { pill: "purple", names: ["מילואים"] },
+        { pill: "orange", names: ["חופש לילה"] },
+        { pill: "gray", names: ["מחלה"] },
+        { pill: "teal", names: ["עבודה מהבית"] }
+      ];
+      const builtInNames = new Set(legendGroups.flatMap(g => g.names.map(n => n.trim().toLowerCase())));
+      customStatuses.forEach(st => {
+        if (!st || !st.name) return;
+        const cleanName = st.name.trim();
+        if (!cleanName || builtInNames.has(cleanName.toLowerCase())) return;
+        builtInNames.add(cleanName.toLowerCase());
+        const meta = STATUS_COLOR_META[st.color] || STATUS_COLOR_META["status-gray"];
+        const effectivePill = (meta.pill === "red") ? "pink" : meta.pill;
+        let grp = legendGroups.find(g => g.pill === effectivePill);
+        if (!grp) {
+          grp = { pill: effectivePill, names: [] };
+          legendGroups.push(grp);
+        }
+        grp.names.push(cleanName);
+      });
+
       let html = `<div style="padding:10px 10px 4px;">
         <div class="weekly-legend">
           <span class="legend-pill work">שיבוץ אתר</span>
-          <span class="legend-pill pink">חופש / נופש On</span>
-          <span class="legend-pill green">לימודים</span>
-          <span class="legend-pill purple">מילואים</span>
-          <span class="legend-pill orange">חופש לילה</span>
-          <span class="legend-pill gray">מחלה</span>
-          <span class="legend-pill teal">עבודה מהבית</span>
-          ${customStatuses.map(st => {
-            const meta = STATUS_COLOR_META[st.color] || STATUS_COLOR_META["status-gray"];
-            return `<span class="legend-pill ${meta.pill}">${st.name}</span>`;
-          }).join("")}
+          ${legendGroups.map(g => `<span class="legend-pill ${g.pill}">${g.names.join(" / ")}</span>`).join("")}
         </div>
       </div>`;
 
