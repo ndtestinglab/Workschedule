@@ -1114,10 +1114,10 @@
     <option value="חופש"></option>
     <option value="לימודים"></option>
     <option value="נופש On"></option>
-    <option value="השתלמות"></option>
     <option value="מילואים"></option>
     <option value="חופש לילה"></option>
     <option value="מחלה"></option>
+    <option value="עבודה מהבית"></option>
   </datalist>
 
   <datalist id="activitiesList">
@@ -1605,10 +1605,11 @@
         }
       }
       if (s.includes("חופש לילה")) return "status-orange";
-      if (s.includes("חופש") || s.includes("נופש on") || s.includes("השתלמות")) return "status-pink";
+      if (s.includes("חופש") || s.includes("נופש on")) return "status-pink";
       if (s.includes("לימודים")) return "status-green";
       if (s.includes("מילואים")) return "status-purple";
       if (s.includes("מחלה")) return "status-gray";
+      if (s.includes("עבודה מהבית")) return "status-teal";
       return "";
     }
 
@@ -1912,11 +1913,12 @@
       let html = `<div style="padding:10px 10px 4px;">
         <div class="weekly-legend">
           <span class="legend-pill work">שיבוץ אתר</span>
-          <span class="legend-pill pink">חופש / נופש On / השתלמות</span>
+          <span class="legend-pill pink">חופש / נופש On</span>
           <span class="legend-pill green">לימודים</span>
           <span class="legend-pill purple">מילואים</span>
           <span class="legend-pill orange">חופש לילה</span>
           <span class="legend-pill gray">מחלה</span>
+          <span class="legend-pill teal">עבודה מהבית</span>
           ${customStatuses.map(st => {
             const meta = STATUS_COLOR_META[st.color] || STATUS_COLOR_META["status-gray"];
             return `<span class="legend-pill ${meta.pill}">${st.name}</span>`;
